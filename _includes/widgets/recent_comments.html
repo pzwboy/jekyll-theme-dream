@@ -1,0 +1,37 @@
+{%- assign sidebar = include.sidebar -%}
+{%- assign theme = site.data.theme -%}
+{%- assign comments = site.data.recent_comments -%}
+{%- assign num = theme.sidebar.recent_comments_num | default: 5 | plus: 0 -%}
+{%- assign total = comments | size -%}
+<div class="card widget recent-comments {{ sidebar.hide }}">
+  <div class="card-title">
+    <i class="{{ sidebar.icon | default: 'ri-message-2-line' }} card-title-label"></i><span>{{ sidebar.title | default: '最新评论' }}</span>
+  </div>
+  {% if total == 0 %}
+  <div class="card-empty">暂无评论</div>
+  {% else %}
+  <div class="card-content">
+    <ul class="widget-comment">
+      {% for comment in comments %}
+        {% if forloop.index > num %}{% break %}{% endif %}
+      <li class="item">
+        <div class="user">
+          {% if comment.avatar != nil and comment.avatar != '' %}
+          <img width="35" height="35" class="avatar" src="{{ comment.avatar }}" alt="{{ comment.author }}">
+          {% else %}
+          <div class="no-avatar"><span class="avatar-info">{{ comment.author | slice: 0, 1 }}</span></div>
+          {% endif %}
+          <div class="info">
+            <div class="author">{{ comment.author }}</div>
+            <span class="date">{{ comment.date | date: "%Y-%m-%d" }}</span>
+          </div>
+        </div>
+        <div class="reply">
+          <a href="{{ comment.url | default: '#' }}" class="link">{{ comment.content | strip_html | truncate: 30 }}</a>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+</div>

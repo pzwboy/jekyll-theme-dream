@@ -1,0 +1,43 @@
+{%- assign provider = site.comments.provider | default: 'none' -%}
+{%- assign identifier = include.identifier | default: page.url -%}
+{%- if site.comments.enable and provider != 'none' -%}
+<div class="card card-content" id="comment-wrapper">
+  <h3 class="comment-title">评论</h3>
+  {% if provider == 'giscus' %}
+  {% assign giscus_mapping = site.comments.giscus.mapping | default: 'pathname' %}
+  {% assign giscus_term = '' %}
+  {% if identifier != page.url %}
+    {% assign giscus_mapping = 'specific' %}
+    {% assign giscus_term = identifier %}
+  {% endif %}
+  <script src="https://giscus.app/client.js"
+          data-repo="{{ site.comments.giscus.repo }}"
+          data-repo-id="{{ site.comments.giscus.repo_id }}"
+          data-category="{{ site.comments.giscus.category }}"
+          data-category-id="{{ site.comments.giscus.category_id }}"
+          data-mapping="{{ giscus_mapping }}"
+          {% if giscus_term != '' %}data-term="{{ giscus_term }}"{% endif %}
+          data-strict="0"
+          data-reactions-enabled="{{ site.comments.giscus.reactions_enabled | default: '1' }}"
+          data-emit-metadata="0"
+          data-input-position="{{ site.comments.giscus.input_position | default: 'top' }}"
+          data-theme="{{ site.comments.giscus.theme | default: 'preferred_color_scheme' }}"
+          data-lang="{{ site.comments.giscus.lang | default: 'zh-CN' }}"
+          crossorigin="anonymous"
+          async>
+  </script>
+  {% elsif provider == 'waline' %}
+  <div id="waline"></div>
+  <link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css">
+  <script type="module">
+    import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';
+    init({
+      el: '#waline',
+      serverURL: {{ site.comments.waline.server_url | jsonify }},
+      path: {{ identifier | jsonify }},
+      lang: {{ site.comments.waline.lang | default: 'zh-CN' | jsonify }}
+    });
+  </script>
+  {% endif %}
+</div>
+{%- endif -%}

@@ -1,0 +1,109 @@
+{%- assign theme = site.data.theme -%}
+{%- assign postcfg = theme.post -%}
+{%- assign bs = theme.basic_style -%}
+{%- assign enhance = theme.enhance -%}
+{%- assign custom = theme.custom -%}
+{%- assign version = site.theme_version | default: "1.0.6" -%}
+
+{%- if page.description and page.description != '' -%}
+  {%- assign head_description = page.description -%}
+{%- elsif is_post and page.excerpt and page.excerpt != '' -%}
+  {%- assign head_description = page.excerpt | strip_html | strip_newlines | normalize_whitespace | truncate: 160 -%}
+{%- else -%}
+  {%- assign head_description = site.description | default: '' -%}
+{%- endif -%}
+
+{%- if page.title and page.title != '' -%}
+  {%- assign full_title = page.title | append: " - " | append: site.title -%}
+{%- else -%}
+  {%- assign full_title = site.title -%}
+{%- endif -%}
+{%- assign canonical = site.url | append: site.baseurl | append: page.url -%}
+{%- assign code_pretty = postcfg.code_pretty | default: "atom-one-light" -%}
+<title>{{ full_title }}{% unless site.subtitle == nil or site.subtitle == '' %}|{{ site.subtitle }}{% endunless %}</title>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+<meta http-equiv="x-dns-prefetch-control" content="on">
+<meta name="keywords" content="{{ site.keywords | default: '' }}"/>
+<meta name="description" content="{{ head_description }}">
+<meta name="author" content="{{ site.title }}">
+<meta name="site" content="{{ site.url }}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ full_title }}">
+<meta property="og:url" content="{{ canonical }}">
+<meta property="og:site_name" content="{{ site.title }}">
+<meta property="og:description" content="{{ head_description }}">
+<meta property="og:locale" content="zh">
+<meta property="og:image" content="{{ site.url }}{{ site.logo | dream_url }}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{{ full_title }}">
+<meta name="twitter:description" content="{{ head_description }}">
+<meta name="twitter:image" content="{{ site.url }}{{ site.logo | dream_url }}">
+<link rel="canonical" href="{{ canonical }}"/>
+
+<link rel="preload stylesheet" as="style" href="{{ '/assets/css/theme.min.css' | dream_url }}?mew={{ version }}">
+<link rel="preload stylesheet" as="style" href="{{ '/assets/lib/remixicon@3.5.0/remixicon.min.css' | dream_url }}">
+<link rel="preload stylesheet" as="style" href="{{ '/assets/css/style.min.css' | dream_url }}?mew={{ version }}">
+{% if bs.theme_style == 'celebration' %}
+<link rel="preload stylesheet" as="style" href="{{ '/assets/css/celebration.min.css' | dream_url }}?mew={{ version }}">
+{% endif %}
+
+{% if is_post %}
+<link data-pjax rel="preload stylesheet" as="style" href="{{ '/assets/lib/highlightjs@11.5.1/styles/' | append: code_pretty | append: '.min.css' | dream_url }}"/>
+<link data-pjax rel="preload stylesheet" as="style" href="{{ '/assets/css/post.min.css' | dream_url }}?mew={{ version }}"/>
+{% if enable_katex %}
+<link data-pjax rel="preload stylesheet" as="style" href="{{ '/assets/lib/katex@0.12.0/katex.min.css' | dream_url }}"/>
+{% endif %}
+{% if enable_share %}
+<link data-pjax rel="preload stylesheet" as="style" href="{{ '/assets/css/dshare.min.css' | dream_url }}?mew={{ version }}">
+{% endif %}
+{% endif %}
+
+<link rel="stylesheet" href="{{ '/assets/css/mew-custom.min.css' | dream_url }}?mew={{ version }}">
+{% if is_post or is_photos %}
+<link data-pjax rel="stylesheet" href="{{ '/assets/lib/fancybox@5.3.7/jquery.fancybox.min.css' | dream_url }}">
+{% endif %}
+<link rel="stylesheet" href="{{ '/assets/lib/qmsg/qmsg.min.css' | dream_url }}">
+{% if enhance.cursor_style != nil and enhance.cursor_style != 'none' and enhance.cursor_style != '' %}
+<link rel="stylesheet" href="{{ '/assets/css/cursor.min.css' | dream_url }}?mew={{ version }}">
+{% endif %}
+
+{% include config.html %}
+
+<script src="{{ '/assets/lib/jquery@3.5.1/jquery.min.js' | dream_url }}"></script>
+
+{% if custom.external_css != nil and custom.external_css != '' %}
+<link rel="stylesheet" href="{{ custom.external_css }}">
+{% endif %}
+{% if custom.inline_css != nil and custom.inline_css != '' %}
+<style type="text/css">{{ custom.inline_css }}</style>
+{% endif %}
+{{ custom.external_js_head }}
+{% if custom.inline_js_head != nil and custom.inline_js_head != '' %}
+<script type="text/javascript">{{ custom.inline_js_head }}</script>
+{% endif %}
+
+<style type="text/css">:root {
+  --halo-cw-primary-1-color: var(--theme);
+  --halo-cw-primary-2-color: var(--bg-i);
+  --halo-cw-primary-3-color: var(--bg-h);
+
+  --halo-cw-text-1-color: var(--main);
+  --halo-cw-text-2-color: var(--dark-e);
+  --halo-cw-text-3-color: var(--dark-d);
+
+  --halo-cw-muted-1-color: var(--light-d);
+  --halo-cw-muted-2-color: var(--light-c);
+  --halo-cw-muted-3-color: var(--light-b);
+
+  --halo-search-widget-base-bg-color: var(--light-a);
+  --halo-search-widget-modal-bg-color: var(--light-a);
+  --halo-search-widget-primary-color: var(--theme);
+  --halo-search-widget-muted-color: var(--dark-b);
+  --halo-search-widget-content-color: var(--main);
+  --halo-search-widget-divider-color: var(--light-b);
+  --halo-search-widget-hit-bg-color: var(--bg-a);
+
+  --halo-cw-base-font-family: Dream Font;
+  --halo-search-widget-base-font-family: Dream Font;
+}</style>

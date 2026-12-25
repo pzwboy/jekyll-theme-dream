@@ -1,0 +1,8 @@
+---
+layout: default
+---
+{%- assign theme = site.data.theme -%}
+{%- if page.copyright != nil -%}{%- assign enable_copyright = page.copyright -%}{%- else -%}{%- assign enable_copyright = theme.post.enable_copyright -%}{%- endif -%}
+{%- if page.share != nil -%}{%- assign enable_share = page.share -%}{%- else -%}{%- assign enable_share = theme.post.enable_post_share -%}{%- endif -%}
+{%- if page.donate != nil -%}{%- assign enable_donate = page.donate -%}{%- else -%}{%- assign enable_donate = theme.post.enable_post_donate -%}{%- endif -%}
+{% include article.html post=page type="SinglePage" article_content=content enable_copyright=enable_copyright enable_share=enable_share enable_donate=enable_donate %}

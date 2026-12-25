@@ -1,0 +1,168 @@
+{%- assign theme = site.data.theme -%}
+{%- assign bs = theme.basic_style -%}
+{%- assign enhance = theme.enhance -%}
+{%- assign bi = theme.basic_info -%}
+{%- assign sidebar = theme.sidebar -%}
+{%- assign postcfg = theme.post -%}
+{%- assign pagecfg = theme.page_config -%}
+{%- assign custom = theme.custom -%}
+{%- assign cursor_style = enhance.cursor_style | default: 'none' -%}
+{%- assign font_src = '' -%}
+{%- if bs.web_font == 'custom' -%}
+  {%- assign font_src = bs.custom_font | default: '' -%}
+{%- elsif bs.web_font and bs.web_font != 'default' and bs.web_font != '' -%}
+  {%- assign font_src = '/assets/font/' | append: bs.web_font | dream_url -%}
+{%- endif -%}
+<style type="text/css">
+{% if font_src != '' -%}
+  @font-face { font-family: "Dream Font"; font-display: swap; font-weight: 400; src: url("{{ font_src }}"); }
+{%- endif %}
+  html {
+    --theme: {{ bs.theme_color }};
+    filter: {% if enhance.enable_gray_mode %}grayscale(1) !important{% else %}none{% endif %};
+    {% case cursor_style %}
+    {% when 'breeze' -%}
+    --cursor-default:url({{ '/assets/cursor/breeze/Arrow.cur' | dream_url }}),auto;--cursor-pointer:url({{ '/assets/cursor/breeze/Hand.cur' | dream_url }}),pointer;--cursor-text:url({{ '/assets/cursor/breeze/IBeam.cur' | dream_url }}),auto;--cursor-zoom-in:url({{ '/assets/cursor/breeze/Cross.cur' | dream_url }}),zoom-in;
+    {% when 'black_cat' -%}
+    --cursor-default:url({{ '/assets/cursor/black_cat/normal.cur' | dream_url }}),auto;--cursor-pointer:url({{ '/assets/cursor/black_cat/ayuda.cur' | dream_url }}),pointer;--cursor-text:url({{ '/assets/cursor/black_cat/texto.cur' | dream_url }}),auto;--cursor-zoom-in:url({{ '/assets/cursor/black_cat/precision.cur' | dream_url }}),zoom-in;
+    {% when 'overwatch' -%}
+    --cursor-default:url({{ '/assets/cursor/overwatch/pointer.cur' | dream_url }}),auto;--cursor-pointer:url({{ '/assets/cursor/overwatch/link.cur' | dream_url }}),pointer;--cursor-text:url({{ '/assets/cursor/overwatch/text.cur' | dream_url }}),auto;--cursor-zoom-in:url({{ '/assets/cursor/overwatch/cross.cur' | dream_url }}),zoom-in;
+    {% when 'rainbow_rain' -%}
+    --cursor-default:url({{ '/assets/cursor/rainbow_rain/normal.cur' | dream_url }}),auto;--cursor-pointer:url({{ '/assets/cursor/rainbow_rain/link.cur' | dream_url }}),pointer;--cursor-text:url({{ '/assets/cursor/rainbow_rain/texto.cur' | dream_url }}),auto;--cursor-zoom-in:url({{ '/assets/cursor/rainbow_rain/precision.cur' | dream_url }}),zoom-in;
+    {% when 'marry' -%}
+    --cursor-default:url({{ '/assets/cursor/marry/arrow.cur' | dream_url }}),auto;--cursor-pointer:url({{ '/assets/cursor/marry/arrow.cur' | dream_url }}),pointer;--cursor-text:url({{ '/assets/cursor/marry/beam.cur' | dream_url }}),auto;--cursor-zoom-in:url({{ '/assets/cursor/marry/move.cur' | dream_url }}),zoom-in;
+    {% when 'none', '', nil -%}
+    {% else -%}
+    --cursor-default:url({{ '/assets/cursor/' | append: cursor_style | append: '/arrow.cur' | dream_url }}),auto;--cursor-pointer:url({{ '/assets/cursor/' | append: cursor_style | append: '/hand.cur' | dream_url }}),pointer;--cursor-text:url({{ '/assets/cursor/' | append: cursor_style | append: '/arrow.cur' | dream_url }}),auto;--cursor-zoom-in:url({{ '/assets/cursor/' | append: cursor_style | append: '/arrow.cur' | dream_url }}),zoom-in;
+    {% endcase %}
+  }
+
+  html.night {
+    --theme: {{ bs.night_theme_color }};
+  }
+
+  {% if bs.enable_image_bg and bs.theme_style != 'clean' -%}
+  {% if bs.background_pc != '' and bs.background_pc != nil -%}
+  body:before { background: url("{{ bs.background_pc }}") center 0 no-repeat; }
+  {% endif -%}
+  {% if bs.night_background_pc != '' and bs.night_background_pc != nil -%}
+  html.night body:before { background: url("{{ bs.night_background_pc }}") center 0 no-repeat; }
+  {% endif -%}
+  {% if bs.background_mobile != '' and bs.background_mobile != nil -%}
+  @media screen and (max-width: 768px) { body:before { background: url("{{ bs.background_mobile }}") center 0 no-repeat; } }
+  {% endif -%}
+  {% if bs.night_background_mobile != '' and bs.night_background_mobile != nil -%}
+  @media screen and (max-width: 768px) { html.night body:before { background: url("{{ bs.night_background_mobile }}") center 0 no-repeat; } }
+  {% endif -%}
+  {% endif %}
+</style>
+<script>
+  window.logger = console.log;
+  {% unless enhance.enable_debug %}
+  console.logStorage = [];
+  console.log = function (message, ...optionalParams) {
+    console.logStorage.push(() => window.logger(message, optionalParams));
+    if (console.logStorage.length > 100) {
+      console.logStorage.shift();
+    }
+  };
+  console.logPrint = function () {
+    for (let logItem of console.logStorage) {
+      logItem();
+    }
+  };
+  {% endunless %}
+  {% assign copy_explain = bi.copy_explain | default: '' %}
+  {% if copy_explain != '' %}
+  const DreamCopyExplain = {{ copy_explain | jsonify }};
+  document.addEventListener("copy", function (event) {
+    let clipboardData = event.clipboardData || window.clipboardData;
+    if (!clipboardData) { return; }
+    let text = window.getSelection().toString();
+    if (text) {
+      event.preventDefault();
+      clipboardData.setData("text/plain", text + "\n" + DreamCopyExplain);
+    }
+  });
+  {% endif %}
+  /** 主题配置 */
+  const DreamConfig = {};
+  DreamConfig["theme_version"] = {{ site.theme_version | default: "1.0.6" | jsonify }};
+  DreamConfig["theme_base"] = {{ '/assets' | dream_url | jsonify }};
+  {% if postcfg.code_fold_line != nil and postcfg.code_fold_line != '' %}
+  DreamConfig["code_fold_line"] = {{ postcfg.code_fold_line | jsonify }};
+  {% endif %}
+  {% if bi.document_hidden_title != nil and bi.document_hidden_title != '' %}
+  DreamConfig["document_hidden_title"] = {{ bi.document_hidden_title | jsonify }};
+  {% endif %}
+  {% if bi.document_visible_title != nil and bi.document_visible_title != '' %}
+  DreamConfig["document_visible_title"] = {{ bi.document_visible_title | jsonify }};
+  {% endif %}
+  {% if bi.website_time != nil and bi.website_time != '' %}
+  DreamConfig["website_time"] = {{ bi.website_time | jsonify }};
+  {% endif %}
+  {% if sidebar.enable_color_character and sidebar.color_character != nil and sidebar.color_character != '' %}
+  DreamConfig["spark_input_content"] = {{ sidebar.color_character | newline_to_br | split: "<br />" | jsonify }};
+  {% endif %}
+  DreamConfig["notice_show_mode"] = {{ sidebar.notice_show_mode | default: "index" | jsonify }};
+  {% assign img_fold = postcfg.img_fold_height | plus: 0 %}
+  {% if postcfg.img_fold_height != nil and postcfg.img_fold_height != '' and img_fold >= 400 %}
+  DreamConfig["img_fold_height"] = {{ img_fold }};
+  {% endif %}
+  {% assign journals_fold = pagecfg.journals_fold_height | plus: 0 %}
+  {% if pagecfg.journals_fold_height != nil and pagecfg.journals_fold_height != '' and journals_fold >= 260 %}
+  DreamConfig["journals_fold_height"] = {{ journals_fold }};
+  {% endif %}
+  {% if enhance.cursor_move != nil and enhance.cursor_move != 'none' %}
+  DreamConfig["cursor_move"] = {{ enhance.cursor_move | jsonify }};
+  {% endif %}
+  {% if enhance.cursor_click != nil and enhance.cursor_click != 'none' %}
+  DreamConfig["cursor_click"] = {{ enhance.cursor_click | jsonify }};
+  {% endif %}
+  {% if enhance.effects_lantern_mode != nil and enhance.effects_lantern_mode != 'none' %}
+  DreamConfig["effects_lantern_mode"] = {{ enhance.effects_lantern_mode | jsonify }};
+  {% endif %}
+  {% if enhance.effects_sakura_mode != nil and enhance.effects_sakura_mode != 'none' %}
+  DreamConfig["effects_sakura_mode"] = {{ enhance.effects_sakura_mode | jsonify }};
+  {% endif %}
+  {% if enhance.effects_snowflake_mode != nil and enhance.effects_snowflake_mode != 'none' %}
+  DreamConfig["effects_snowflake_mode"] = {{ enhance.effects_snowflake_mode | jsonify }};
+  {% endif %}
+  {% if enhance.effects_universe_mode != nil and enhance.effects_universe_mode != 'none' %}
+  DreamConfig["effects_universe_mode"] = {{ enhance.effects_universe_mode | jsonify }};
+  {% endif %}
+  {% if enhance.effects_circle_magic_mode != nil and enhance.effects_circle_magic_mode != 'none' %}
+  DreamConfig["effects_circle_magic_mode"] = {{ enhance.effects_circle_magic_mode | jsonify }};
+  {% endif %}
+  {% if enhance.enable_baidu_push %}
+  DreamConfig["enable_baidu_push"] = true;
+  {% endif %}
+  {% if enhance.enable_toutiao_push %}
+  DreamConfig["enable_toutiao_push"] = true;
+  {% endif %}
+  {% if postcfg.show_img_name %}
+  DreamConfig["show_img_name"] = true;
+  {% endif %}
+  {% if bs.load_progress != nil and bs.load_progress != 'none' %}
+  DreamConfig["load_progress"] = {{ bs.load_progress | jsonify }};
+  {% endif %}
+  {% if pagecfg.journals_share_image != nil and pagecfg.journals_share_image != '' %}
+  DreamConfig["journals_share_image"] = {{ pagecfg.journals_share_image | jsonify }};
+  {% endif %}
+  {% if sidebar.meting_api != nil and sidebar.meting_api != '' %}
+  var meting_api = {{ sidebar.meting_api | jsonify }};
+  {% endif %}
+  /** 配置主题模式 */
+  DreamConfig["default_theme"] = {{ bs.default_theme | default: "light" | jsonify }};
+  (function () {
+    let isNight = DreamConfig.default_theme === 'system'
+      ? matchMedia('(prefers-color-scheme: dark)').matches
+      : localStorage.getItem('night') || DreamConfig.default_theme === 'night';
+    if (isNight.toString() === 'true') {
+      localStorage.setItem('night', 'true');
+      document.documentElement.classList.add('night');
+    } else {
+      localStorage.setItem('night', 'false');
+    }
+  })();
+</script>

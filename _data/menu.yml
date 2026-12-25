@@ -1,0 +1,39 @@
+# 导航菜单（对应 Halo 主菜单 / menuFinder.getPrimary）
+# 字段: name 显示名称, url 链接, icon RemixIcon 类名, desc 悬浮提示, target 打开方式, children 子菜单
+- name: 首页
+  url: /
+  icon: ri-home-4-line
+  desc: 首页
+- name: 归档
+  url: /archives/
+  icon: ri-archive-line
+  desc: 文章归档
+- name: 分类
+  url: /categories/
+  icon: ri-apps-line
+  desc: 文章分类
+- name: 标签
+  url: /tags/
+  icon: ri-price-tag-3-line
+  desc: 文章标签
+- name: 朋友
+  url: /friends/
+  icon: ri-user-3-line
+  desc: 朋友圈
+  children:
+    - name: 友链
+      url: /links/
+      icon: ri-link
+      desc: 友情链接
+- name: 相册
+  url: /photos/
+  icon: ri-image-line
+  desc: 相册
+- name: 瞬间
+  url: /moments/
+  icon: ri-send-plane-line
+  desc: 随想瞬间
+- name: 关于
+  url: /about/
+  icon: ri-information-line
+  desc: 关于本站

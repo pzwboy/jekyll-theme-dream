@@ -1,0 +1,10 @@
+{%- assign value = include.value | plus: 0 -%}
+{%- if value >= 100000000 -%}
+  {{ value | divided_by: 100000000.0 | round: 1 }}bw
+{%- elsif value >= 1000000 -%}
+  {{ value | divided_by: 1000000.0 | round: 1 }}bw
+{%- elsif value >= 10000 -%}
+  {{ value | divided_by: 10000.0 | round: 2 }}w
+{%- else -%}
+  {{ value }}
+{%- endif -%}

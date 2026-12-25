@@ -1,0 +1,104 @@
+# ============================================================
+# Dream Theme for Jekyll
+# 移植自 https://github.com/pzwboy/halo-theme-dream2.0-fixed
+# 主题可视化配置（原 Halo 后台设置面板）位于 _data/theme.yml
+# ============================================================
+
+# 站点基础信息（对应原 Halo 站点设置）
+title: 梦之城
+subtitle: 童话梦境
+description: 梦之城，童话梦境，动漫类型博客主题。
+keywords: Halo, Dream, Jekyll, 博客, 动漫
+url: "https://example.com"
+baseurl: ""
+lang: zh-CN
+timezone: Asia/Shanghai
+
+# 主题版本号（用于静态资源缓存刷新，对应 ?mew= 参数）
+theme_version: "1.0.6"
+
+# 站点 Logo 与作者信息（作者信息在 _data/author.yml 中配置）
+logo: "/assets/img/logo.png"
+# 当站点 Logo 为空时显示标题文字
+night_logo: ""
+
+# 文章链接与分页
+permalink: /archives/:slug/
+# 每页文章数（由 _plugins/dream.rb 使用）
+dream_paginate: 10
+
+# Markdown 渲染
+markdown: kramdown
+highlighter: rouge
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+  syntax_highlighter_opts:
+    block:
+      line_numbers: false
+
+# 集合：瞬间（对应 Halo 的 moment）
+collections:
+  moments:
+    output: true
+    permalink: /moments/:slug/
+
+# front matter 默认值
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+      allowComment: true
+  - scope:
+      path: ""
+      type: moments
+    values:
+      layout: moment
+      allowComment: true
+
+# 导航菜单（对应 Halo 主菜单）
+# 在 _data/menu.yml 中配置
+
+# 评论（原 halo:comment 组件）
+# provider 可填: none / giscus / waline
+comments:
+  enable: false
+  provider: none
+  giscus:
+    repo: ""
+    repo_id: ""
+    category: "Announcements"
+    category_id: ""
+    mapping: pathname
+    lang: zh-CN
+    reactions_enabled: "1"
+    input_position: top
+    theme: preferred_color_scheme
+  waline:
+    server_url: ""
+    lang: zh-CN
+
+# 站内搜索（替代 Halo 的 PluginSearchWidget）
+search:
+  enable: true
+
+# 站点统计（原 Halo 的 siteStatsFinder，静态站无后端，可按需手动填写）
+site_stats:
+  visit: 0
+  upvote: 0
+  comment: 0
+
+# 构建排除
+exclude:
+  - src
+  - Gemfile
+  - Gemfile.lock
+  - package.json
+  - gulpfile.js
+  - LICENSE
+  - preview.png
+  - README.md
+  - node_modules
+  - vendor

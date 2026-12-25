@@ -1,0 +1,32 @@
+{%- assign theme = site.data.theme -%}
+{%- assign bs = theme.basic_style -%}
+{%- assign position = include.position -%}
+{%- if position == 'left' -%}
+  {%- assign sticky = bs.left_sidebar_sticky -%}
+{%- else -%}
+  {%- assign sticky = bs.right_sidebar_sticky -%}
+{%- endif -%}
+<aside class="column column-side column-{{ position }} {{ sticky }}-sticky">
+  {%- for sidebar in theme.sidebar.sidebar_show -%}
+    {%- if sidebar.position == position -%}
+      {%- case sidebar.type -%}
+        {%- when 'profile' -%}{% include widgets/profile.html sidebar=sidebar %}
+        {%- when 'toc' -%}{% include widgets/toc.html sidebar=sidebar %}
+        {%- when 'notice' -%}{% include widgets/notice.html sidebar=sidebar %}
+        {%- when 'love' -%}{% include widgets/love.html sidebar=sidebar %}
+        {%- when 'music' -%}{% include widgets/music.html sidebar=sidebar %}
+        {%- when 'ad_piece' -%}{% include widgets/ad_piece.html sidebar=sidebar %}
+        {%- when 'recent_posts' -%}{% include widgets/recent_posts.html sidebar=sidebar %}
+        {%- when 'recent_comments' -%}{% include widgets/recent_comments.html sidebar=sidebar %}
+        {%- when 'categories' -%}{% include widgets/categories.html sidebar=sidebar %}
+        {%- when 'tags' -%}{% include widgets/tags.html sidebar=sidebar %}
+        {%- when 'tagcloud' -%}{% include widgets/tagcloud.html sidebar=sidebar %}
+        {%- when 'hitokoto' -%}{% include widgets/hitokoto.html sidebar=sidebar %}
+        {%- when 'custom' -%}{% include widgets/custom.html sidebar=sidebar %}
+      {%- endcase -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- if position == 'left' -%}
+  <div class="column-right-shadow is-hidden-desktop"></div>
+  {%- endif -%}
+</aside>

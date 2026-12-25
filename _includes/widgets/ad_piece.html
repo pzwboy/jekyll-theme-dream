@@ -1,0 +1,18 @@
+{%- assign sidebar = include.sidebar -%}
+{%- assign sidebar_cfg = site.data.theme.sidebar -%}
+<div class="card widget {{ sidebar.hide }}">
+  {% if sidebar_cfg.ad_mode %}
+  {% if sidebar_cfg.ad_image != nil and sidebar_cfg.ad_image != '' %}
+  <a target="_blank" href="{{ sidebar_cfg.ad_target_url }}"><img width="100%" src="{{ sidebar_cfg.ad_image }}" alt="广告"/></a>
+  {% endif %}
+  {% else %}
+  {{ sidebar_cfg.ad_custom_code }}
+  {% endif %}
+  {% if sidebar_cfg.show_ad_tag %}
+  <span class="ad-tag">广告
+    {% if sidebar_cfg.ad_tag_close %}
+    <svg class="click-close" data-close=".widget" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15 15"><path d="M3.25,3.25l8.5,8.5M11.75,3.25l-8.5,8.5"></path></svg>
+    {% endif %}
+  </span>
+  {% endif %}
+</div>

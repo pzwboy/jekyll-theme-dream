@@ -1,0 +1,26 @@
+{%- assign sidebar = include.sidebar -%}
+{%- assign sidebar_cfg = site.data.theme.sidebar -%}
+{%- assign num = sidebar_cfg.tagcloud_num | default: 32 | plus: 0 -%}
+{%- assign tags = site.data.dream_tags -%}
+{%- assign total = tags | size -%}
+<div class="card widget tagcloud {{ sidebar.hide }}">
+  <div class="card-title">
+    <i class="{{ sidebar.icon | default: 'ri-cloud-line' }} card-title-label"></i><span>{{ sidebar.title | default: '标签云' }}</span>
+    {% if total > num and sidebar_cfg.tagcloud_more %}
+    <a class="card-more" href="{{ '/tags/' | dream_url }}">更多<i class="ri-arrow-right-double-line"></i></a>
+    {% endif %}
+  </div>
+  {% if total == 0 %}
+  <div class="card-empty">暂无标签</div>
+  {% else %}
+  <div class="card-content">
+    {% for tag in tags %}
+      {% if forloop.index > num %}{% break %}{% endif %}
+      {% assign display_size = tag.displayName | size %}
+      {% assign slug_size = tag.slug | size %}
+      {% assign size = display_size | plus: slug_size | plus: tag.count | at_least: 14 | at_most: 32 %}
+      <a href="{{ tag.url | dream_url }}" style="font-size: {{ size }}px;{% if sidebar_cfg.enable_tagcloud_color and tag.color != '#ffffff' %} color: {{ tag.color }};{% endif %}">{{ tag.displayName }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>

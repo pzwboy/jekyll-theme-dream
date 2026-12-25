@@ -1,0 +1,23 @@
+{%- assign sidebar = include.sidebar -%}
+{%- assign sidebar_cfg = site.data.theme.sidebar -%}
+{%- assign num = sidebar_cfg.tags_num | default: 18 | plus: 0 -%}
+{%- assign tags = site.data.dream_tags -%}
+{%- assign total = tags | size -%}
+<div class="card widget tags {{ sidebar.hide }}">
+  <div class="card-title">
+    <i class="{{ sidebar.icon | default: 'ri-price-tag-3-line' }} card-title-label"></i><span>{{ sidebar.title | default: '标签' }}</span>
+    {% if total > num and sidebar_cfg.tags_more %}
+    <a class="card-more" href="{{ '/tags/' | dream_url }}">更多<i class="ri-arrow-right-double-line"></i></a>
+    {% endif %}
+  </div>
+  {% if total == 0 %}
+  <div class="card-empty">暂无标签</div>
+  {% else %}
+  <div class="card-content">
+    {% for tag in tags %}
+      {% if forloop.index > num %}{% break %}{% endif %}
+    <a href="{{ tag.url | dream_url }}"{% if sidebar_cfg.enable_tag_color and tag.color != '#ffffff' %} style="color: {{ tag.color }}; border-color: {{ tag.color }}; background: {{ tag.color }}20;"{% endif %}>{{ tag.displayName }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>

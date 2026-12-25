@@ -1,0 +1,24 @@
+{%- assign sidebar = include.sidebar -%}
+{%- assign theme = site.data.theme -%}
+{%- assign num = theme.sidebar.recent_posts_num | default: 5 | plus: 0 -%}
+{%- assign total = site.posts.size -%}
+<div class="card widget recent-posts {{ sidebar.hide }}">
+  <div class="card-title">
+    <i class="{{ sidebar.icon | default: 'ri-history-line' }} card-title-label"></i><span>{{ sidebar.title | default: '最新文章' }}</span>
+  </div>
+  {% if total == 0 %}
+  <div class="card-empty">暂无文章</div>
+  {% else %}
+  <div class="card-content">
+    <ul class="list">
+      {% for post in site.posts %}
+        {% if forloop.index > num %}{% break %}{% endif %}
+      <li class="item">
+        <a class="link" href="{{ post.url | dream_url }}" title="{{ post.title }}">{{ post.title }}</a>
+        <i class="ri-link"></i>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+</div>

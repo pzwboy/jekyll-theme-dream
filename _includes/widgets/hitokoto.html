@@ -1,0 +1,28 @@
+{%- assign sidebar = include.sidebar -%}
+{%- assign sidebar_cfg = site.data.theme.sidebar -%}
+<div class="card widget {{ sidebar.hide }}">
+  <div class="card-title">
+    <i class="{{ sidebar.icon | default: 'ri-chat-quote-line' }} card-title-label"></i><span>{{ sidebar.title | default: 'HITOKOTO' }}</span>
+  </div>
+  <div class="card-content">
+    <div id="hitokoto">
+      <p id="hitokoto_text">Hitokoto 获取中...</p>
+      <p id="hitokoto_from" style="text-align: right;"></p>
+    </div>
+    <script>
+      (function () {
+        const hitokotoApi = {{ sidebar_cfg.hitokoto_api | default: "https://v1.hitokoto.cn" | jsonify }};
+        fetch(hitokotoApi)
+          .then(response => response.json())
+          .then(data => {
+            const hitokoto = document.querySelector('#hitokoto_text');
+            hitokoto.innerText = "『" + data.hitokoto + "』";
+            const from = document.querySelector('#hitokoto_from');
+            const fromWho = data.from_who ?? '';
+            from.innerText = fromWho ? `—— ${fromWho}「${data.from}」` : `—— 「${data.from}」`;
+          })
+          .catch(console.error);
+      })();
+    </script>
+  </div>
+</div>

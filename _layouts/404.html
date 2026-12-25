@@ -1,0 +1,25 @@
+---
+layout: default
+---
+{%- assign theme = site.data.theme -%}
+{%- assign postcfg = theme.post -%}
+{%- assign posts_size = site.posts | size -%}
+<div class="card">
+  <div class="title card-content main-title">404错误 - {{ site.title }}</div>
+</div>
+<div class="card">
+  <div class="card-content">
+    <div class="main-content">
+      <div style="margin: 20px 0; text-align: center;">
+        <i style="font-size: 7rem">404</i>
+        <p style="font-size: 1.4em;text-indent: 2em;">找不到网页，可能已被删除，去<a href="{{ '/' | dream_url }}">首页</a>看看吧。</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% if posts_size > 0 %}
+<div class="card">
+  <div class="title card-content main-title">最新文章推荐</div>
+</div>
+{% include article_list.html posts=site.posts max_posts=6 %}
+{% endif %}

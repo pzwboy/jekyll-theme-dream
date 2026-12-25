@@ -1,0 +1,21 @@
+---
+layout: default
+---
+{%- assign pagination = page.pagination -%}
+{%- assign tag_name = page.tag -%}
+{%- assign tdata = site.data.dream_tag_map[tag_name] -%}
+{% if pagination.total_count == 0 %}
+<div class="card card-empty">
+  <i class="ri-inbox-2-fill"></i>
+  该标签下没有文章，回<a href="{{ '/' | dream_url }}">主页</a>看看吧
+</div>
+{% else %}
+<div class="card card-content main-title">
+  <ul class="breadcrumb">
+    <li><a href="{{ '/tags/' | dream_url }}"><i class="ri-price-tag-3-line"></i>标签</a></li>
+    <li>{{ tdata.displayName | default: tag_name }}</li>
+  </ul>
+</div>
+{% include article_list.html posts=pagination.posts %}
+{% include pagination.html pagination=pagination %}
+{% endif %}

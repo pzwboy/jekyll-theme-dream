@@ -1,0 +1,18 @@
+{%- assign carousel = site.data.theme.basic_style.carousel_options -%}
+{%- assign carousel_size = carousel | size -%}
+{% if carousel_size > 0 %}
+<div class="card widget swiper">
+  <div class="swiper-wrapper">
+    {% for option in carousel %}
+    <a class="swiper-slide bg-shadow cover-image" style="background-image: url({{ option.image }})" target="{{ option.target }}" href="{{ option.url }}">
+      <div class="swiper-slide-details" data-swiper-parallax="200" data-swiper-parallax-duration="600">
+        <p class="swiper-slide-details-title">{{ option.title }}</p>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  <div class="swiper-pagination"></div>
+  <div class="swiper-button-prev"></div>
+  <div class="swiper-button-next"></div>
+</div>
+{% endif %}

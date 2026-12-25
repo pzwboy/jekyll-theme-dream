@@ -1,0 +1,16 @@
+{%- assign sidebar = include.sidebar -%}
+{%- assign sidebar_cfg = site.data.theme.sidebar -%}
+<div class="card widget notice {{ sidebar.hide }} is-hidden-all">
+  <div class="card-title">
+    <i class="{{ sidebar.icon | default: 'ri-volume-up-line' }} card-title-label"></i><span>{{ sidebar.title | default: '公告' }}</span>
+  </div>
+  <div class="card-content">
+    <div>
+      {% if sidebar_cfg.notice_content != nil and sidebar_cfg.notice_content != '' %}
+        {{ sidebar_cfg.notice_content }}
+      {% else %}
+        <p>&emsp;&emsp;欢迎来访{{ site.title }}，博主还没有发布任何公告！</p>
+      {% endif %}
+    </div>
+  </div>
+</div>

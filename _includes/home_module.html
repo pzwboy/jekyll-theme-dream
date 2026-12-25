@@ -1,0 +1,5 @@
+{%- assign option = include.option -%}
+<a class="card widget brightness {% if option.title != nil and option.title != '' %}bg-shadow{% endif %}" target="{{ option.target }}" style="background-image: url({{ option.image }})" href="{{ option.url }}">
+  <div class="title">{{ option.title }}</div>
+  <div class="tag">{{ option.tag }}</div>
+</a>

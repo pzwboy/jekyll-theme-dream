@@ -1,0 +1,26 @@
+---
+layout: default
+---
+{%- assign tags = site.data.dream_tags -%}
+{%- assign total = tags | size -%}
+{%- assign pagecfg = site.data.theme.page_config -%}
+{% if total == 0 %}
+<div class="card card-empty">
+  <i class="ri-inbox-2-fill"></i>
+  还没有创建过标签，回<a href="{{ '/' | dream_url }}">主页</a>看看吧
+</div>
+{% else %}
+<div class="card card-content">
+  <div class="card-tab">
+    <div>文章标签</div>
+  </div>
+  <div class="tags-field">
+    {% for tag in tags %}
+    <a class="tags" href="{{ tag.url | dream_url }}">
+      <span class="tag"{% if pagecfg.enable_tags_tag_color and tag.color != '#ffffff' %} style="color: {{ tag.color }}; background: {{ tag.color }}20"{% endif %}>{{ tag.displayName }}</span>
+      <span class="tag is-grey"{% if pagecfg.enable_tags_tag_color and tag.color != '#ffffff' %} style="background: {{ tag.color }}CC"{% endif %}>{{ tag.count }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}

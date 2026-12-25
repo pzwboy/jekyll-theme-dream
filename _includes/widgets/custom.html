@@ -1,0 +1,9 @@
+{%- assign sidebar = include.sidebar -%}
+<div class="card widget {{ sidebar.hide }}">
+  {% if sidebar.title != nil and sidebar.title != '' and sidebar.icon != nil and sidebar.icon != '' %}
+  <div class="card-title">
+    <i class="{{ sidebar.icon }} card-title-label"></i><span>{{ sidebar.title }}</span>
+  </div>
+  {% endif %}
+  {{ sidebar.content }}
+</div>

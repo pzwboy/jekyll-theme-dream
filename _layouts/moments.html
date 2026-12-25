@@ -1,0 +1,64 @@
+---
+layout: default
+---
+{%- assign theme = site.data.theme -%}
+{%- assign pagecfg = theme.page_config -%}
+{%- assign pagination = page.pagination -%}
+{%- assign enable_journal_comment = false -%}
+{%- if pagecfg.enable_journals_comment and site.comments.enable and site.comments.provider != 'none' and site.comments.provider -%}
+  {%- assign enable_journal_comment = true -%}
+{%- endif -%}
+{% for moment in pagination.posts %}
+<div class="card card-content journal">
+  <p class="journal-date">
+    <i class="ri-send-plane-line"></i>
+    <em>{{ moment.date | date: "%Y年%m月%d日 %H:%M:%S" }}</em>
+  </p>
+  <div class="journal-content fold">
+    <div class="main-content not-toc" data-target="Moment" data-id="{{ moment.slug }}">
+      {{ moment.content }}
+      {% if moment.images != nil and moment.images.size > 0 %}
+      <mew-photos>
+        {% for img in moment.images %}<img src="{{ img }}" alt="{{ moment.title }}"/>{% endfor %}
+      </mew-photos>
+      {% endif %}
+      {% if moment.videos != nil and moment.videos.size > 0 %}
+        {% for video in moment.videos %}<mew-video src="{{ video }}"></mew-video>{% endfor %}
+      {% endif %}
+      {% if moment.audios != nil and moment.audios.size > 0 %}
+        {% for audio in moment.audios %}
+        {% assign audio_name = audio | split: '/' | last %}
+        <mew-music url="{{ audio }}" name="{{ audio_name }}" cover="{{ '/assets/img/music.webp' | dream_url }}"></mew-music>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+  <div class="journal-operation">
+    <span class="journal-operation-item">
+      <a class="like" data-id="{{ moment.slug }}" data-likes="{{ moment.likes | default: 0 }}">
+        <i class="ri-heart-3-line"></i>
+        <em>{% if moment.likes != nil and moment.likes != 0 %}{{ moment.likes }}{% else %}喜欢{% endif %}</em>
+      </a>
+    </span>
+    {% if enable_journal_comment %}
+    <span class="journal-operation-item">
+      <a class="comment">
+        <i class="ri-message-3-line"></i>
+        <em>{% if moment.comments != nil and moment.comments != 0 %}{{ moment.comments }}{% else %}评论{% endif %}</em>
+      </a>
+    </span>
+    {% endif %}
+    {% if pagecfg.enable_journals_share %}
+    <span class="journal-operation-item">
+      <a class="share"><i class="ri-share-forward-line"></i><em>分享</em></a>
+    </span>
+    {% endif %}
+  </div>
+  {% if enable_journal_comment %}
+  <div class="journal-comment">
+    {% include comments.html identifier=moment.url %}
+  </div>
+  {% endif %}
+</div>
+{% endfor %}
+{% include pagination.html pagination=pagination %}

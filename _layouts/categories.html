@@ -1,0 +1,27 @@
+---
+layout: default
+---
+{%- assign categories = site.data.dream_categories -%}
+{%- assign total = categories | size -%}
+{% if total == 0 %}
+<div class="card card-empty">
+  <i class="ri-inbox-2-fill"></i>
+  还没有创建过分类，回<a href="{{ '/' | dream_url }}">主页</a>看看吧
+</div>
+{% else %}
+<div class="card card-content">
+  <div class="card-tab">
+    <div>文章分类</div>
+  </div>
+  <ul class="menu-list">
+    {% for category in categories %}
+    <li>
+      <a class="level is-marginless" href="{{ category.url | dream_url }}">
+        <span class="level-item">{{ category.displayName }}</span>
+        <span class="level-item tag">{{ category.count }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}

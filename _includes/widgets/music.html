@@ -1,0 +1,17 @@
+{%- assign sidebar = include.sidebar -%}
+{%- assign sidebar_cfg = site.data.theme.sidebar -%}
+<div class="card widget music {{ sidebar.hide }}">
+  <div class="card-title">
+    <i class="{{ sidebar.icon | default: 'ri-music-2-line' }} card-title-label"></i><span>{{ sidebar.title | default: '音乐' }}</span>
+  </div>
+  <div style="min-height: 90px;margin-top: -0.5rem;">
+    {% if sidebar_cfg.music_mode == 'config' %}
+    <meting-js {{ sidebar_cfg.music_config }}></meting-js>
+    {% else %}
+    <meting-js list-folded="true" server="netease" type="playlist" id="{{ sidebar_cfg.netease_playlist_id }}"></meting-js>
+    {% endif %}
+  </div>
+  <link rel="stylesheet" href="{{ '/assets/lib/aplayer@1.10.1/APlayer.min.css' | dream_url }}">
+  <script defer src="{{ '/assets/lib/aplayer@1.10.1/APlayer.min.js' | dream_url }}"></script>
+  <script defer src="{{ '/assets/lib/meting@2.0.1/Meting.min.js' | dream_url }}"></script>
+</div>

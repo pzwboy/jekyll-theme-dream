@@ -1,0 +1,49 @@
+---
+layout: default
+---
+{%- assign theme = site.data.theme -%}
+{%- assign postcfg = theme.post -%}
+{%- assign pagination = page.pagination -%}
+{% if pagination.total_count == 0 %}
+<div class="card card-empty">
+  <i class="ri-inbox-2-fill"></i>
+  还没有发表过文章，回<a href="{{ '/' | dream_url }}">主页</a>看看吧
+</div>
+{% else %}
+{%- assign years = pagination.posts | group_by_exp: "post", "post.date | date: '%Y'" -%}
+{% for year in years %}
+<div class="card card-content">
+  <div class="timeline-title">{{ year.name }}</div>
+  <div class="timeline">
+    {% for post in year.items %}
+    {%- assign thumbnail = '' -%}
+    {%- if post.cover != nil and post.cover != '' -%}
+      {%- assign thumbnail = post.cover -%}
+    {%- elsif postcfg.default_thumbnail != nil and postcfg.default_thumbnail != '' -%}
+      {%- assign separator = '?' -%}
+      {%- if postcfg.default_thumbnail contains '?' -%}{%- assign separator = '&' -%}{%- endif -%}
+      {%- assign thumbnail = postcfg.default_thumbnail | append: separator | append: 'id=' | append: post.slug -%}
+    {%- endif -%}
+    <article class="media">
+      {% if thumbnail != '' %}
+      <a href="{{ post.url | dream_url }}" class="media-left">
+        <img class="not-gallery" src="{{ thumbnail }}" alt="{{ post.title }}">
+      </a>
+      {% endif %}
+      <div class="media-content">
+        <time>{{ post.date | date: "%Y-%m-%d" }}</time>
+        <a href="{{ post.url | dream_url }}" class="title has-link-grey">{{ post.title }}</a>
+        {%- assign cats_size = post.categories | size -%}
+        {% if cats_size > 0 %}
+        <p>
+          {% for cname in post.categories %}{% assign cdata = site.data.dream_category_map[cname] %}<a class="has-link-grey" href="{{ cdata.url | default: '/categories/' | dream_url }}">{{ cdata.displayName | default: cname }}</a>&nbsp;{% endfor %}
+        </p>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</div>
+{% endfor %}
+{% include pagination.html pagination=pagination %}
+{% endif %}

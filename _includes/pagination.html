@@ -1,0 +1,26 @@
+{%- assign pagination = include.pagination -%}
+{%- if pagination and pagination.total_pages > 1 -%}
+<div class="card card-transparent">
+  <nav class="pagination" role="navigation" aria-label="pagination">
+    {% if pagination.previous_page_path %}
+    <a href="{{ pagination.previous_page_path | dream_url }}" class="pagination-previous">上一页</a>
+    {% else %}
+    <a href="#" class="pagination-previous is-invisible is-hidden-mobile">上一页</a>
+    {% endif %}
+    {% if pagination.next_page_path %}
+    <a href="{{ pagination.next_page_path | dream_url }}" class="pagination-next">下一页</a>
+    {% else %}
+    <a href="#" class="pagination-next is-invisible is-hidden-mobile">下一页</a>
+    {% endif %}
+    <ul class="pagination-list is-hidden-mobile">
+      {% for link in pagination.links %}
+        {% if link.ellipsis %}
+        <li><span class="pagination-ellipsis">…</span></li>
+        {% else %}
+        <li><a class="pagination-link{% if link.current %} is-current{% endif %}" href="{{ link.path | dream_url }}">{{ link.number }}</a></li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  </nav>
+</div>
+{%- endif -%}

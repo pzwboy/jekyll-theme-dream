@@ -1,0 +1,7 @@
+{%- assign sidebar = include.sidebar -%}
+<div class="card widget toc {{ sidebar.hide }} is-hidden-all">
+  <div class="card-title">
+    <i class="{{ sidebar.icon | default: 'ri-book-2-line' }} card-title-label"></i><span>{{ sidebar.title | default: '目录' }}</span>
+  </div>
+  <div class="card-content toc-content"></div>
+</div>

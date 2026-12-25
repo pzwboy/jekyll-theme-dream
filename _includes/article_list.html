@@ -1,0 +1,230 @@
+{%- assign theme = site.data.theme -%}
+{%- assign postcfg = theme.post -%}
+{%- assign posts = include.posts -%}
+{%- assign max_posts = include.max_posts -%}
+{%- assign top_mode = postcfg.top_thumbnail_mode | default: 'back' -%}
+{%- assign normal_mode = postcfg.thumbnail_mode | default: 'default' -%}
+{%- assign default_thumb = postcfg.default_thumbnail | default: '' -%}
+{%- assign grid_enabled = false -%}
+{%- if top_mode == 'grid' or normal_mode == 'grid' -%}{%- assign grid_enabled = true -%}{%- endif -%}
+
+{%- assign has_limit = false -%}
+{%- if max_posts and max_posts != nil and max_posts != '' -%}{%- assign has_limit = true -%}{%- endif -%}
+{%- for post in posts -%}
+  {%- if has_limit and forloop.index > max_posts -%}{%- break -%}{%- endif -%}
+  {%- assign thumbnail = '' -%}
+  {%- if post.cover != nil and post.cover != '' -%}
+    {%- assign thumbnail = post.cover -%}
+  {%- elsif default_thumb != '' -%}
+    {%- assign separator = '?' -%}
+    {%- if default_thumb contains '?' -%}{%- assign separator = '&' -%}{%- endif -%}
+    {%- assign thumbnail = default_thumb | append: separator | append: 'id=' | append: post.slug -%}
+  {%- endif -%}
+  {%- assign pinned = post.pinned | default: false -%}
+  {%- assign mode = '' -%}
+  {%- if top_mode == 'grid' -%}
+    {%- assign mode = 'grid' -%}
+  {%- elsif pinned != true and normal_mode == 'grid' -%}
+    {%- assign mode = 'grid' -%}
+  {%- elsif post.thumbnail_mode != nil and post.thumbnail_mode != '' -%}
+    {%- assign mode = post.thumbnail_mode -%}
+  {%- elsif pinned -%}
+    {%- assign mode = top_mode -%}
+  {%- else -%}
+    {%- assign mode = normal_mode -%}
+  {%- endif -%}
+
+  {%- unless mode == 'grid' -%}
+    {%- assign parity = forloop.index0 | modulo: 2 -%}
+    {%- assign is_back = false -%}
+    {%- if thumbnail != '' and mode == 'back' -%}{%- assign is_back = true -%}{%- endif -%}
+    {%- assign is_small_left = false -%}
+    {%- if thumbnail != '' -%}
+      {%- if mode == 'small' -%}{%- assign is_small_left = true -%}{%- endif -%}
+      {%- if mode == 'small-alter' and parity == 0 -%}{%- assign is_small_left = true -%}{%- endif -%}
+    {%- endif -%}
+    {%- assign is_small_right = false -%}
+    {%- if thumbnail != '' -%}
+      {%- if mode == 'small-right' -%}{%- assign is_small_right = true -%}{%- endif -%}
+      {%- if mode == 'small-alter' and parity == 1 -%}{%- assign is_small_right = true -%}{%- endif -%}
+    {%- endif -%}
+    {%- assign is_fold = false -%}
+    {%- if pinned and mode == 'fold' -%}{%- assign is_fold = true -%}{%- endif -%}
+    {%- assign is_default = false -%}
+    {%- if thumbnail == '' and mode != 'fold' -%}{%- assign is_default = true -%}{%- endif -%}
+    {%- if mode == 'default' -%}{%- assign is_default = true -%}{%- endif -%}
+    {%- if is_back == false and is_small_left == false and is_small_right == false and is_fold == false and is_default == false -%}
+      {%- assign is_default = true -%}
+    {%- endif -%}
+
+    {%- assign s_visit = post.stats.visit | default: 0 | plus: 0 -%}
+    {%- assign s_comment = post.stats.comment | default: 0 | plus: 0 -%}
+    {%- assign s_upvote = post.stats.upvote | default: 0 | plus: 0 -%}
+    {%- assign heat_v = s_visit | times: 0.1 -%}
+    {%- assign heat_u = s_upvote | times: 2 -%}
+    {%- assign heat_c = s_comment | times: 3 -%}
+    {%- assign heat = 24 | plus: heat_v | plus: heat_u | plus: heat_c -%}
+    {%- assign heat_color = '#e0081c' -%}
+    {%- if heat < 37 -%}{%- assign heat_color = '#ffa87e' -%}{%- elsif heat < 120 -%}{%- assign heat_color = '#fb734a' -%}{%- endif -%}
+    {%- assign excerpt = post.description | default: post.excerpt | strip_html | strip_newlines | normalize_whitespace | truncate: 160 -%}
+    {%- assign cats_size = post.categories | size -%}
+
+    {%- if is_back -%}
+    <div class="card widget card-cover">
+      <a href="{{ post.url | dream_url }}">
+        <div class="cover-image" style="background-image: url({{ thumbnail }})"></div>
+        <div class="details">
+          <h2 class="title">{% if pinned %}<span class="top">置顶</span>{% endif %}{{ post.title }}</h2>
+          <ul class="breadcrumb">
+            <li>{{ post.date | date: "%Y-%m-%d %H:%M" }}</li>
+            <li><i class="ri-eye-line"></i>{{ s_visit }}</li>
+            {% if post.allowComment != false %}<li class="is-hidden-mobile"><i class="ri-question-answer-line"></i>{{ s_comment }}</li>{% endif %}
+            <li><i class="ri-thumb-up-line"></i>{{ s_upvote }}</li>
+            <li style="color: {{ heat_color }}">{{ heat | round: 1 }}℃</li>
+          </ul>
+        </div>
+      </a>
+      {% if cats_size > 0 %}
+      <div class="category">
+        {% for cname in post.categories %}{% assign cdata = site.data.dream_category_map[cname] %}<a href="{{ cdata.url | default: '/categories/' | dream_url }}">{{ cdata.displayName | default: cname }}</a>&nbsp;{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    {%- elsif is_small_left -%}
+    <div class="card widget card-small">
+      <a href="{{ post.url | dream_url }}">
+        <div class="small-image" style="background-image: url({{ thumbnail }})"></div>
+      </a>
+      <div class="card-content main">
+        <h2 class="title">{% if pinned %}<span class="top">置顶</span>{% endif %}<a href="{{ post.url | dream_url }}">{{ post.title }}</a></h2>
+        <div class="main-content">{{ excerpt }}</div>
+        <hr/>
+        <div class="meta">
+          <ul class="breadcrumb">
+            <li>{{ post.date | date: "%Y-%m-%d %H:%M" }}</li>
+            <li><i class="ri-eye-line"></i>{{ s_visit }}</li>
+            {% if post.allowComment != false %}<li class="is-hidden-mobile"><i class="ri-question-answer-line"></i>{{ s_comment }}</li>{% endif %}
+            <li><i class="ri-thumb-up-line"></i>{{ s_upvote }}</li>
+            <li style="color: {{ heat_color }}">{{ heat | round: 1 }}℃</li>
+          </ul>
+          {% if cats_size > 0 %}
+          <div class="level-item is-hidden-mobile">
+            {% for cname in post.categories %}{% assign cdata = site.data.dream_category_map[cname] %}<a href="{{ cdata.url | default: '/categories/' | dream_url }}">{{ cdata.displayName | default: cname }}</a>&nbsp;{% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {%- elsif is_small_right -%}
+    <div class="card widget card-small">
+      <div class="card-content main">
+        <h2 class="title">{% if pinned %}<span class="top">置顶</span>{% endif %}<a href="{{ post.url | dream_url }}">{{ post.title }}</a></h2>
+        <div class="main-content">{{ excerpt }}</div>
+        <hr/>
+        <div class="meta">
+          <ul class="breadcrumb">
+            <li>{{ post.date | date: "%Y-%m-%d %H:%M" }}</li>
+            <li><i class="ri-eye-line"></i>{{ s_visit }}</li>
+            {% if post.allowComment != false %}<li class="is-hidden-mobile"><i class="ri-question-answer-line"></i>{{ s_comment }}</li>{% endif %}
+            <li><i class="ri-thumb-up-line"></i>{{ s_upvote }}</li>
+            <li style="color: {{ heat_color }}">{{ heat | round: 1 }}℃</li>
+          </ul>
+          {% if cats_size > 0 %}
+          <div class="level-item is-hidden-mobile">
+            {% for cname in post.categories %}{% assign cdata = site.data.dream_category_map[cname] %}<a href="{{ cdata.url | default: '/categories/' | dream_url }}">{{ cdata.displayName | default: cname }}</a>&nbsp;{% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      <a href="{{ post.url | dream_url }}">
+        <div class="small-image" style="background-image: url({{ thumbnail }})"></div>
+      </a>
+    </div>
+    {%- elsif is_fold -%}
+    <a class="card widget card-fold" href="{{ post.url | dream_url }}">
+      <h2 class="title"><span class="top">置顶</span><p>{{ post.title }}</p></h2>
+      <p>{{ post.date | date: "%Y-%m-%d" }}</p>
+    </a>
+    {%- else -%}
+    <div class="card widget">
+      {% if thumbnail != '' and is_default %}
+      <a class="thumbnail" href="{{ post.url | dream_url }}">
+        <div class="thumbnail-image" style="background-image: url({{ thumbnail }})"></div>
+      </a>
+      {% endif %}
+      <div class="card-content main">
+        <h2 class="title">{% if pinned %}<span class="top">置顶</span>{% endif %}<a href="{{ post.url | dream_url }}">{{ post.title }}</a></h2>
+        <div class="meta">
+          <ul class="breadcrumb">
+            <li>{{ post.date | date: "%Y-%m-%d %H:%M" }}</li>
+            <li><i class="ri-eye-line"></i>{{ s_visit }}</li>
+            {% if post.allowComment != false %}<li class="is-hidden-mobile"><i class="ri-question-answer-line"></i>{{ s_comment }}</li>{% endif %}
+            <li class="is-hidden-mobile"><i class="ri-thumb-up-line"></i>{{ s_upvote }}</li>
+            <li style="color: {{ heat_color }}">{{ heat | round: 1 }}℃</li>
+          </ul>
+          {% if cats_size > 0 %}
+          <div class="level-item">
+            {% for cname in post.categories %}{% assign cdata = site.data.dream_category_map[cname] %}<a href="{{ cdata.url | default: '/categories/' | dream_url }}">{{ cdata.displayName | default: cname }}</a>&nbsp;{% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        <hr/>
+        <div class="main-content">{{ excerpt }}</div>
+      </div>
+    </div>
+    {%- endif -%}
+  {%- endunless -%}
+{%- endfor -%}
+
+{%- if grid_enabled -%}
+<div class="column-main-grid">
+  {%- for post in posts -%}
+    {%- if has_limit and forloop.index > max_posts -%}{%- break -%}{%- endif -%}
+    {%- assign pinned = post.pinned | default: false -%}
+    {%- assign mode = '' -%}
+    {%- if top_mode == 'grid' -%}
+      {%- assign mode = 'grid' -%}
+    {%- elsif pinned != true and normal_mode == 'grid' -%}
+      {%- assign mode = 'grid' -%}
+    {%- elsif post.thumbnail_mode != nil and post.thumbnail_mode != '' -%}
+      {%- assign mode = post.thumbnail_mode -%}
+    {%- elsif pinned -%}
+      {%- assign mode = top_mode -%}
+    {%- else -%}
+      {%- assign mode = normal_mode -%}
+    {%- endif -%}
+    {%- if mode == 'grid' -%}
+      {%- assign thumbnail = '' -%}
+      {%- if post.cover != nil and post.cover != '' -%}
+        {%- assign thumbnail = post.cover -%}
+      {%- elsif default_thumb != '' -%}
+        {%- assign separator = '?' -%}
+        {%- if default_thumb contains '?' -%}{%- assign separator = '&' -%}{%- endif -%}
+        {%- assign thumbnail = default_thumb | append: separator | append: 'id=' | append: post.slug -%}
+      {%- endif -%}
+      {%- assign s_visit = post.stats.visit | default: 0 | plus: 0 -%}
+      {%- assign s_comment = post.stats.comment | default: 0 | plus: 0 -%}
+      {%- assign s_upvote = post.stats.upvote | default: 0 | plus: 0 -%}
+      {%- assign heat_v = s_visit | times: 0.1 -%}
+      {%- assign heat_u = s_upvote | times: 2 -%}
+      {%- assign heat_c = s_comment | times: 3 -%}
+      {%- assign heat = 24 | plus: heat_v | plus: heat_u | plus: heat_c -%}
+      {%- assign heat_color = '#e0081c' -%}
+      {%- if heat < 37 -%}{%- assign heat_color = '#ffa87e' -%}{%- elsif heat < 120 -%}{%- assign heat_color = '#fb734a' -%}{%- endif -%}
+    <div class="card widget">
+      <a class="thumbnail" href="{{ post.url | dream_url }}">
+        <div class="thumbnail-image" style="background-image: url({{ thumbnail }})"></div>
+      </a>
+      <ul class="breadcrumb">
+        <li>{{ post.date | date: "%Y-%m-%d %H:%M" }}</li>
+        <li><i class="ri-eye-line"></i>{{ s_visit }}</li>
+        {% if post.allowComment != false %}<li class="is-hidden-mobile"><i class="ri-question-answer-line"></i>{{ s_comment }}</li>{% endif %}
+        <li class="is-hidden-mobile"><i class="ri-thumb-up-line"></i>{{ s_upvote }}</li>
+        <li style="color: {{ heat_color }}">{{ heat | round: 1 }}℃</li>
+      </ul>
+      <h2 class="title">{% if pinned %}<span class="top">置顶</span>{% endif %}<a href="{{ post.url | dream_url }}">{{ post.title }}</a></h2>
+    </div>
+    {%- endif -%}
+  {%- endfor -%}
+</div>
+{%- endif -%}

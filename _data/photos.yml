@@ -1,0 +1,30 @@
+# 相册（对应 Halo 图库 / photos）
+# groups: 分组列表，name 用于 URL 参数 ?group=xxx，displayName 为展示名称
+# photos: [{ url, displayName, description, date, group }]
+groups:
+  - name: scenery
+    displayName: 风景
+  - name: daily
+    displayName: 日常
+
+photos:
+  - url: https://picsum.photos/seed/dream-1/1200/800
+    displayName: 梦境一隅
+    description: 童话般的梦境
+    date: "2026-01-01"
+    group: scenery
+  - url: https://picsum.photos/seed/dream-2/1200/800
+    displayName: 午后
+    description: 阳光正好
+    date: "2026-01-02"
+    group: daily
+  - url: https://picsum.photos/seed/dream-3/1200/800
+    displayName: 星海
+    description: 夜晚的星空
+    date: "2026-01-03"
+    group: scenery
+  - url: https://picsum.photos/seed/dream-4/1200/800
+    displayName: 书桌
+    description: 日常一角
+    date: "2026-01-04"
+    group: daily

@@ -1,0 +1,49 @@
+---
+layout: default
+---
+{%- assign theme = site.data.theme -%}
+{%- assign bs = theme.basic_style -%}
+{%- assign bi = theme.basic_info -%}
+{%- assign pagination = page.pagination -%}
+{% if pagination.total_count == 0 %}
+<div class="card card-empty">
+  <i class="ri-inbox-2-fill"></i>
+  还没有发表过文章
+</div>
+{% else %}
+  {% if pagination.page == 1 %}
+    {%- assign module_size = bs.module_options | size -%}
+    {%- assign is_module = false -%}
+    {%- if bs.sidebar_column == 'module-left' or bs.sidebar_column == 'module-right' -%}
+      {%- if module_size > 0 -%}{%- assign is_module = true -%}{%- endif -%}
+    {%- endif -%}
+    {% if is_module %}
+    <div class="model model-index">
+      {% include home_carousel.html %}
+      <div class="model model-index-side">
+        {% for option in bs.module_options %}
+          {% if forloop.index0 < 2 %}
+            {% include home_module.html option=option %}
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+    {% if module_size > 2 %}
+    <div class="model model-attach model-attach-{{ module_size | minus: 2 }}">
+      {% for option in bs.module_options %}
+        {% if forloop.index0 >= 2 and forloop.index0 < 6 %}
+          {% include home_module.html option=option %}
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% else %}
+      {% include home_carousel.html %}
+    {% endif %}
+    {% if bi.index_inform != nil and bi.index_inform != '' %}
+    <div class="card tips brightness">{{ bi.index_inform }}</div>
+    {% endif %}
+  {% endif %}
+  {% include article_list.html posts=pagination.posts %}
+  {% include pagination.html pagination=pagination %}
+{% endif %}

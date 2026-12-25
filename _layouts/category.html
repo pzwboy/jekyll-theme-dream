@@ -1,0 +1,21 @@
+---
+layout: default
+---
+{%- assign pagination = page.pagination -%}
+{%- assign category_name = page.category -%}
+{%- assign cdata = site.data.dream_category_map[category_name] -%}
+{% if pagination.total_count == 0 %}
+<div class="card card-empty">
+  <i class="ri-inbox-2-fill"></i>
+  该分类下没有文章，回<a href="{{ '/' | dream_url }}">主页</a>看看吧
+</div>
+{% else %}
+<div class="card card-content main-title">
+  <ul class="breadcrumb">
+    <li><a href="{{ '/categories/' | dream_url }}"><i class="ri-apps-line"></i>分类</a></li>
+    <li>{{ cdata.displayName | default: category_name }}</li>
+  </ul>
+</div>
+{% include article_list.html posts=pagination.posts %}
+{% include pagination.html pagination=pagination %}
+{% endif %}

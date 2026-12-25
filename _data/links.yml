@@ -1,0 +1,16 @@
+# 友情链接（对应 Halo 友链插件分组）
+# 每组: displayName 分组名, links: [{ displayName, url, logo, description }]
+- displayName: 小伙伴们
+  links:
+    - displayName: Halo
+      url: https://halo.run
+      logo: https://halo.run/logo
+      description: 强大易用的开源建站工具
+    - displayName: Jekyll
+      url: https://jekyllrb.com
+      logo: https://jekyllrb.com/img/logo-2x.png
+      description: Transform your plain text into static websites and blogs
+    - displayName: 玖涯博客
+      url: https://blog.nineya.com
+      logo: https://blog.nineya.com/logo.png
+      description: Dream 主题原作者

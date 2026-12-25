@@ -1,0 +1,178 @@
+basic_info:
+  metadata_name: admin
+  document_hidden_title: ''
+  document_visible_title: ''
+  index_inform: ''
+  copy_explain: ''
+  night_logo: ''
+  record_number: ''
+  record_number_ps: ''
+  website_time: 2024/01/01 00:00:00
+  website_year: '2024'
+  cloud_by_logo: ''
+  cloud_by_url: ''
+  record_number_moe: ''
+  footer_custom: ''
+basic_style:
+  load_progress: center
+  drawer_toc: true
+  enable_image_bg: false
+  background_pc: ''
+  background_mobile: ''
+  night_background_pc: ''
+  night_background_mobile: ''
+  enable_banner: false
+  banner_image: ''
+  banner_video: ''
+  banner_description: ''
+  enable_desc_after: false
+  theme_style: default
+  default_theme: light
+  theme_color: '#50bfff'
+  night_theme_color: '#5d93db'
+  web_font: default
+  custom_font: ''
+  sidebar_column: all
+  carousel_options: []
+  module_options: []
+  left_sidebar_sticky: bottom
+  right_sidebar_sticky: top
+post:
+  default_thumbnail: ''
+  top_thumbnail_mode: back
+  thumbnail_mode: default
+  code_pretty: atom-one-light
+  code_fold_line: null
+  img_fold_height: null
+  show_img_name: true
+  invalid_tips_day: 99999999
+  enable_katex: false
+  enable_copyright: true
+  enable_post_share: true
+  enable_post_donate: true
+  donate_alipay: ''
+  donate_wechat: ''
+sidebar:
+  sidebar_show:
+  - type: profile
+    position: left
+    hide: is-not-hidden
+    title: ''
+    icon: ''
+    content: ''
+  - type: notice
+    position: left
+    hide: is-not-hidden
+    title: ''
+    icon: ''
+    content: ''
+  - type: recent_posts
+    position: left
+    hide: is-not-hidden
+    title: ''
+    icon: ''
+    content: ''
+  - type: toc
+    position: right
+    hide: is-not-hidden
+    title: ''
+    icon: ''
+    content: ''
+  - type: categories
+    position: right
+    hide: is-not-hidden
+    title: ''
+    icon: ''
+    content: ''
+  - type: tags
+    position: right
+    hide: is-not-hidden
+    title: ''
+    icon: ''
+    content: ''
+  enable_color_character: false
+  color_character: ''
+  profile_location: ''
+  custom_stats:
+  - type: post
+  - type: category
+  - type: comment
+  profile_theme_button: ''
+  custom_options: []
+  notice_content: ''
+  notice_show_mode: index
+  love_oneself_avatar: ''
+  love_oneself_url: ''
+  love_opposite_avatar: ''
+  love_opposite_url: ''
+  love_time: ''
+  meting_api: ''
+  music_mode: playlist
+  netease_playlist_id: ''
+  music_config: 'list-folded="true"
+
+    server="netease"
+
+    type="playlist"
+
+    id="7355014621"'
+  show_ad_tag: true
+  ad_tag_close: true
+  ad_mode: true
+  ad_target_url: ''
+  ad_image: ''
+  ad_custom_code: ''
+  recent_posts_num: 5
+  recent_comments_num: 5
+  providerMirror: https://cravatar.cn/avatar/{hash}
+  categories_more: true
+  categories_num: 10
+  tags_more: true
+  tags_num: 18
+  enable_tag_color: false
+  tagcloud_more: true
+  tagcloud_num: 32
+  enable_tagcloud_color: false
+  hitokoto_api: https://v1.hitokoto.cn
+page_config:
+  links_thumbnail: ''
+  links_default_avatar: ''
+  show_exchange_info: true
+  links_blogger_avatar: ''
+  links_info: ''
+  link_enable_comment: true
+  link_comment_id: ''
+  enable_tags_tag_color: false
+  journals_fold_height: null
+  enable_journals_comment: true
+  enable_journals_share: true
+  journals_share_image: ''
+  enable_friends_stats: true
+enhance:
+  cursor_style: none
+  cursor_move: none
+  cursor_click: none
+  enable_sw: 'false'
+  sw_cdn_source: 'https://unpkg.com
+
+    https://cdn.jsdelivr.net/npm
+
+    https://npm.elemecdn.com'
+  enable_pjax: false
+  effects_lantern_mode: none
+  effects_sakura_mode: day
+  effects_snowflake_mode: none
+  effects_universe_mode: night
+  effects_circle_magic_mode: none
+  enable_gray_mode: false
+  enable_busuanzi: true
+  enable_baidu_push: false
+  enable_toutiao_push: false
+  enable_debug: false
+custom:
+  external_css: ''
+  inline_css: ''
+  external_js_head: ''
+  inline_js_head: ''
+  external_js_body: ''
+  inline_js_body: ''

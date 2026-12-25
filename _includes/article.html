@@ -1,0 +1,154 @@
+{%- assign theme = site.data.theme -%}
+{%- assign postcfg = theme.post -%}
+{%- assign post = include.post -%}
+{%- assign type = include.type -%}
+{%- assign article_content = include.article_content -%}
+{%- assign author = site.data.author -%}
+
+{%- assign thumbnail = '' -%}
+{%- if post.cover != nil and post.cover != '' -%}
+  {%- assign thumbnail = post.cover -%}
+{%- elsif postcfg.default_thumbnail != nil and postcfg.default_thumbnail != '' -%}
+  {%- assign separator = '?' -%}
+  {%- if postcfg.default_thumbnail contains '?' -%}{%- assign separator = '&' -%}{%- endif -%}
+  {%- assign thumbnail = postcfg.default_thumbnail | append: separator | append: 'id=' | append: post.slug -%}
+{%- endif -%}
+
+{%- assign last_mod = post.last_modified_at | default: post.date -%}
+{%- assign now_seconds = 'now' | date: '%s' | plus: 0 -%}
+{%- assign mod_seconds = last_mod | date: '%s' | plus: 0 -%}
+{%- assign update_interval = now_seconds | minus: mod_seconds | divided_by: 86400 -%}
+
+{%- assign s_visit = post.stats.visit | default: 0 | plus: 0 -%}
+{%- assign s_comment = post.stats.comment | default: 0 | plus: 0 -%}
+{%- assign s_upvote = post.stats.upvote | default: 0 | plus: 0 -%}
+{%- assign word_count = article_content | strip_html | strip | size -%}
+
+{% if thumbnail != '' %}
+<div class="card widget">
+  <div class="cover-image" style="background-image: url({{ thumbnail }})">
+    {% if type == 'Post' %}
+      {% assign categories_size = post.categories | size %}
+      {% if categories_size > 0 %}
+      <div class="category">
+        {% for cname in post.categories %}
+          {% assign cdata = site.data.dream_category_map[cname] %}
+          <a href="{{ cdata.url | default: '/categories/' | dream_url }}">{{ cdata.displayName | default: cname }}</a>&nbsp;
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endif %}
+    <div class="details">
+      <h1 class="title">{{ post.title }}</h1>
+      <ul class="breadcrumb">
+        <li>{{ post.date | date: "%Y-%m-%d %H:%M" }}</li>
+        <li><i class="ri-eye-line"></i>{{ s_visit }}</li>
+        {% if post.allowComment != false %}
+        <li class="is-hidden-mobile"><i class="ri-question-answer-line"></i>{{ s_comment }}</li>
+        {% endif %}
+        <li><i class="ri-thumb-up-line"></i>{{ s_upvote }}</li>
+        <li><i class="ri-quill-pen-line"></i>{{ word_count }}</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{%- if postcfg.invalid_tips_day != nil and postcfg.invalid_tips_day != '' -%}
+  {%- assign invalid_days = postcfg.invalid_tips_day | plus: 0 -%}
+  {%- if update_interval > invalid_days -%}
+<div class="card tips brightness"><i class="ri-close-line click-close" data-close=".tips"></i>本文最后更新于 {{ last_mod | date: "%Y-%m-%d" }}，距今已有 {{ update_interval }} 天，若文章内容或图片链接失效，请留言反馈。</div>
+  {%- endif -%}
+{%- endif -%}
+
+{% if post.tips != nil and post.tips != '' %}
+<div class="card tips brightness"><i class="ri-close-line click-close" data-close=".tips"></i>{{ post.tips }}</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-content main">
+    {% if thumbnail == '' %}
+    <h1 class="title">{{ post.title }}</h1>
+    <div class="meta">
+      <ul class="breadcrumb">
+        <li>{{ post.date | date: "%Y-%m-%d %H:%M" }}</li>
+        <li><i class="ri-eye-line"></i>{{ s_visit }}</li>
+        {% if post.allowComment != false %}
+        <li class="is-hidden-mobile"><i class="ri-question-answer-line"></i>{{ s_comment }}</li>
+        {% endif %}
+        <li><i class="ri-thumb-up-line"></i>{{ s_upvote }}</li>
+        <li><i class="ri-quill-pen-line"></i>{{ word_count }}</li>
+      </ul>
+      {% if type == 'Post' %}
+        {% assign categories_size = post.categories | size %}
+        {% if categories_size > 0 %}
+        <div class="level-item">
+          {% for cname in post.categories %}
+            {% assign cdata = site.data.dream_category_map[cname] %}
+            <a href="{{ cdata.url | default: '/categories/' | dream_url }}">{{ cdata.displayName | default: cname }}</a>&nbsp;
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endif %}
+    </div>
+    <hr/>
+    {% endif %}
+
+    <div data-id="{{ post.slug | default: post.url }}" data-target="{{ type }}" class="main-content article">
+      {{ article_content }}
+    </div>
+
+    {% include admire.html post=post type=type donate=include.enable_donate %}
+
+    {% if type == 'Post' %}
+      {% assign tags_size = post.tags | size %}
+      {% if tags_size > 0 %}
+      <div class="article-operation">
+        <div class="level-item">
+          {% for tname in post.tags %}
+            {% assign tdata = site.data.dream_tag_map[tname] %}
+            <a href="{{ tdata.url | default: '/tags/' | dream_url }}">{{ tdata.displayName | default: tname }}</a>&nbsp;
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    {% endif %}
+
+    {% if include.enable_copyright or include.enable_share %}
+    <hr/>
+    {% if include.enable_copyright %}
+      {% include copyright.html post=post %}
+    {% endif %}
+    {% if include.enable_share %}
+    <div class="dshare"></div>
+    {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+{% if type == 'Post' %}
+  {% if post.previous or post.next %}
+<div class="card">
+  <div class="level post-navigation card-content">
+    {% if post.previous %}
+    <a class="level-item" href="{{ post.previous.url | dream_url }}">
+      <i class="ri-arrow-left-s-line"></i><span>{{ post.previous.title }}</span>
+    </a>
+    {% endif %}
+    {% if post.next %}
+    <a class="level-item" href="{{ post.next.url | dream_url }}">
+      <span>{{ post.next.title }}</span><i class="ri-arrow-right-s-line"></i>
+    </a>
+    {% endif %}
+  </div>
+</div>
+  {% endif %}
+{% endif %}
+
+{% assign comment_enabled = false %}
+{% if post.allowComment != false and site.comments.enable and site.comments.provider != 'none' and site.comments.provider %}
+  {% assign comment_enabled = true %}
+{% endif %}
+{% if comment_enabled %}
+  {% include comments.html identifier=post.url %}
+{% endif %}

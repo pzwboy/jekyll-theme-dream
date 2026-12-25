@@ -1,0 +1,30 @@
+{%- assign sidebar = include.sidebar -%}
+{%- assign sidebar_cfg = site.data.theme.sidebar -%}
+{%- assign num = sidebar_cfg.categories_num | default: 10 | plus: 0 -%}
+{%- assign categories = site.data.dream_categories -%}
+{%- assign total = categories | size -%}
+<div class="card widget {{ sidebar.hide }}">
+  <div class="card-title">
+    <i class="{{ sidebar.icon | default: 'ri-apps-line' }} card-title-label"></i><span>{{ sidebar.title | default: '分类' }}</span>
+    {% if total > num and sidebar_cfg.categories_more %}
+    <a class="card-more" href="{{ '/categories/' | dream_url }}">更多<i class="ri-arrow-right-double-line"></i></a>
+    {% endif %}
+  </div>
+  {% if total == 0 %}
+  <div class="card-empty">暂无分类</div>
+  {% else %}
+  <div class="card-content">
+    <ul class="menu-list">
+      {% for category in categories %}
+        {% if forloop.index > num %}{% break %}{% endif %}
+      <li>
+        <a class="level is-marginless" href="{{ category.url | dream_url }}">
+          <span class="level-item">{{ category.displayName }}</span>
+          <span class="level-item tag">{{ category.count }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+</div>

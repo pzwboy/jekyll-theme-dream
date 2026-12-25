@@ -1,0 +1,64 @@
+{%- assign sidebar = include.sidebar -%}
+{%- assign theme = site.data.theme -%}
+{%- assign sidebar_cfg = theme.sidebar -%}
+{%- assign author = site.data.author -%}
+{%- assign stats = site.data.dream_stats -%}
+<div class="card widget profile {{ sidebar.hide }}">
+  <div class="card-content">
+    <nav class="level">
+      <div class="level-item" style="flex-direction: column;">
+        <figure class="image">
+          <img class="avatar" src="{{ author.avatar | dream_url }}" alt="{{ author.displayName }}">
+        </figure>
+        <p class="nickname">{{ author.displayName }}</p>
+        <p class="motto spark-input">{{ author.bio }}</p>
+        {% if sidebar_cfg.profile_location != nil and sidebar_cfg.profile_location != '' %}
+        <p class="address">
+          <i class="ri-map-pin-line"></i>
+          <span>{{ sidebar_cfg.profile_location }}</span>
+        </p>
+        {% endif %}
+      </div>
+    </nav>
+    {%- assign stat_items = sidebar_cfg.custom_stats -%}
+    {%- assign stat_items_size = stat_items | size -%}
+    {% if stat_items_size > 0 %}
+    <nav class="level">
+      {%- for item in stat_items -%}
+      <div class="level-item">
+        {%- case item.type -%}
+          {%- when 'visit' -%}
+          <div><p class="heading">访问</p><p class="value" title="{{ stats.visit }}">{% include widgets/stat_value.html value=stats.visit %}</p></div>
+          {%- when 'upvote' -%}
+          <div><p class="heading">点赞</p><p class="value" title="{{ stats.upvote }}">{% include widgets/stat_value.html value=stats.upvote %}</p></div>
+          {%- when 'comment' -%}
+          <div><p class="heading">评论</p><p class="value" title="{{ stats.comment }}">{% include widgets/stat_value.html value=stats.comment %}</p></div>
+          {%- when 'category' -%}
+          <div><p class="heading">分类</p><p class="value" title="{{ stats.category }}">{% include widgets/stat_value.html value=stats.category %}</p></div>
+          {%- when 'tag' -%}
+          <div><p class="heading">标签</p><p class="value" title="{{ stats.tag }}">{% include widgets/stat_value.html value=stats.tag %}</p></div>
+          {%- else -%}
+          <div><p class="heading">文章</p><p class="value" title="{{ stats.post }}">{% include widgets/stat_value.html value=stats.post %}</p></div>
+        {%- endcase -%}
+      </div>
+      {%- endfor -%}
+    </nav>
+    {% endif %}
+    {% if sidebar_cfg.profile_theme_button != nil and sidebar_cfg.profile_theme_button != '' %}
+    {% assign btn = sidebar_cfg.profile_theme_button | split: '|' %}
+    <div class="level">
+      <a class="level-item button is-link is-rounded" href="{{ btn[1] | default: '' }}" target="_blank" rel="nofollow noopener noreferrer">{{ btn[0] }}</a>
+    </div>
+    {% endif %}
+    {% assign options_size = sidebar_cfg.custom_options | size %}
+    {% if options_size > 0 %}
+    <div class="level">
+      {% for option in sidebar_cfg.custom_options %}
+      <a class="level-item button is-transparent" target="_blank" title="{{ option.name }}" href="{{ option.url }}" rel="nofollow noopener noreferrer">
+        <i class="{{ option.icon }}"></i>
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>

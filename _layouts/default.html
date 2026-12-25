@@ -1,0 +1,57 @@
+{%- assign theme = site.data.theme -%}
+{%- assign current_layout = page.layout -%}
+{%- assign is_post = false -%}
+{%- if current_layout == 'post' or current_layout == 'page' or current_layout == 'friends' or current_layout == 'links' or current_layout == 'moments' or current_layout == 'moment' or current_layout == '404' -%}
+  {%- assign is_post = true -%}
+{%- endif -%}
+{%- assign is_journals = false -%}
+{%- if current_layout == 'moments' or current_layout == 'moment' -%}{%- assign is_journals = true -%}{%- endif -%}
+{%- assign is_photos = false -%}
+{%- if current_layout == 'photos' -%}{%- assign is_photos = true -%}{%- endif -%}
+
+{%- if page.katex != nil -%}{%- assign enable_katex = page.katex -%}{%- else -%}{%- assign enable_katex = theme.post.enable_katex -%}{%- endif -%}
+{%- if is_journals -%}
+  {%- assign enable_share = theme.page_config.enable_journals_share -%}
+{%- elsif page.share != nil -%}
+  {%- assign enable_share = page.share -%}
+{%- else -%}
+  {%- assign enable_share = theme.post.enable_post_share -%}
+{%- endif -%}
+{%- if page.copyright != nil -%}{%- assign enable_copyright = page.copyright -%}{%- else -%}{%- assign enable_copyright = theme.post.enable_copyright -%}{%- endif -%}
+{%- if page.donate != nil -%}{%- assign enable_donate = page.donate -%}{%- else -%}{%- assign enable_donate = theme.post.enable_post_donate -%}{%- endif -%}
+
+{%- assign is_first_index = false -%}
+{%- if current_layout == 'home' and page.pagination.page == 1 -%}{%- assign is_first_index = true -%}{%- endif -%}
+<!DOCTYPE html>
+<html lang="zh" class="{{ theme.basic_style.theme_style }}">
+<head>
+  {% include head.html %}
+</head>
+<body>
+{% include navbar.html %}
+{% if theme.basic_style.enable_banner %}
+{% include banner.html %}
+{% endif %}
+<section class="section">
+  <div class="{% if theme.basic_style.sidebar_column != 'all' %}container two-column{% else %}container{% endif %}">
+    <div class="columns">
+      <div class="column column-main">
+        {{ content }}
+      </div>
+      {% unless theme.basic_style.sidebar_column == 'only-right' or theme.basic_style.sidebar_column == 'module-left' %}
+      {% include widget.html position='left' %}
+      {% endunless %}
+      {% unless theme.basic_style.sidebar_column == 'only-left' or theme.basic_style.sidebar_column == 'module-right' %}
+      {% include widget.html position='right' %}
+      {% endunless %}
+    </div>
+  </div>
+</section>
+{% include actions.html %}
+{% include footer.html %}
+{% include scripts.html %}
+{% if site.search.enable %}
+{% include search.html %}
+{% endif %}
+</body>
+</html>

@@ -1,0 +1,70 @@
+{%- assign theme = site.data.theme -%}
+{%- assign bi = theme.basic_info -%}
+{%- assign enhance = theme.enhance -%}
+{%- assign author = site.data.author -%}
+{%- assign current_year = 'now' | date: '%Y' -%}
+<footer class="footer">
+  <div class="container">
+    <ul class="footer-container">
+      <li>
+        <a class="logo-title" href="{{ '/' | dream_url }}">
+          {% if site.logo == nil or site.logo == '' %}
+            {{ site.title }}
+          {% else %}
+            <img class="logo-img" src="{{ site.logo | dream_url }}" alt="{{ site.title }}" height="28">
+            {% if bi.night_logo != nil and bi.night_logo != '' %}
+            <img class="logo-img-dark" src="{{ bi.night_logo | dream_url }}" alt="{{ site.title }}" height="28">
+            {% else %}
+            <img class="logo-img-dark" src="{{ site.logo | dream_url }}" alt="{{ site.title }}" height="28">
+            {% endif %}
+          {% endif %}
+        </a>
+      </li>
+      <li>
+        <p class="icon-spot">
+          {% if bi.website_year == nil or bi.website_year == '' %}
+          <span>&copy; {{ current_year }} {{ author.displayName }}</span>
+          {% else %}
+          <span>&copy; {{ bi.website_year }}-{{ current_year }} {{ author.displayName }}</span>
+          {% endif %}
+          {% if bi.record_number != nil and bi.record_number != '' %}
+          <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer nofollow">{{ bi.record_number }}</a>
+          {% endif %}
+          <span class="footer-truncation">Powered by <a class="powered" href="https://jekyllrb.com/" target="_blank">Jekyll</a> &amp; <a class="powered" href="https://github.com/pzwboy/halo-theme-dream2.0-fixed" target="_blank">Dream</a></span>
+        </p>
+        {% if (bi.website_time != nil and bi.website_time != '') or enhance.enable_busuanzi == true %}
+        <p class="icon-spot">
+          {% if bi.website_time != nil and bi.website_time != '' %}
+          <span id="websiteDate">建站<span class="stand">00</span>天<span class="stand">0</span>时<span class="stand">0</span>分<span class="stand">0</span>秒</span>
+          {% endif %}
+          {% if enhance.enable_busuanzi == true %}
+          <span class="icon-spot footer-truncation">
+            <span id="busuanzi_container_site_uv" style="display: none">
+              <i class="ri-account-circle-line" aria-hidden="true"></i><span class="stand" id="busuanzi_value_site_uv">0</span>访客
+            </span>
+            <span id="busuanzi_container_site_pv" style="display: none">
+              <i class="ri-pie-chart-line" aria-hidden="true"></i><span class="stand" id="busuanzi_value_site_pv">0</span>访问
+            </span>
+          </span>
+          {% endif %}
+        </p>
+        {% endif %}
+        {% if bi.record_number_ps != nil and bi.record_number_ps != '' %}
+        <p><a href="https://beian.mps.gov.cn/#/query/webSearch?code={{ bi.record_number_ps }}" target="_blank" rel="noopener noreferrer nofollow"><img src="{{ '/assets/img/ga.png' | dream_url }}" alt="公网安备" style="vertical-align: text-top; width: 1.2em; margin-right: 4px;"/>{{ bi.record_number_ps }}</a></p>
+        {% endif %}
+        {% if bi.record_number_moe != nil and bi.record_number_moe != '' %}
+        <p><a href="https://icp.gov.moe/?keyword={{ bi.record_number_moe }}" target="_blank" rel="noopener noreferrer nofollow"><img src="{{ '/assets/img/moe.png' | dream_url }}" alt="萌ICP备" style="vertical-align: text-top; width: 1.2em; margin-right: 4px;"/>{{ bi.record_number_moe }}</a></p>
+        {% endif %}
+        {% if bi.cloud_by_logo != nil and bi.cloud_by_logo != '' %}
+        <p>本站由<a class="cloud-driven" target="_blank" rel="noopener noreferrer nofollow" href="{{ bi.cloud_by_url }}"><img alt="云服务商" src="{{ bi.cloud_by_logo }}"/></a>提供云服务</p>
+        {% endif %}
+        {% if bi.footer_custom != nil and bi.footer_custom != '' %}
+        <div>{{ bi.footer_custom }}</div>
+        {% endif %}
+      </li>
+      <li>
+        <span class="footer-truncation">Theme <a class="powered" href="https://github.com/pzwboy/halo-theme-dream2.0-fixed" target="_blank">Dream Fixed</a></span>
+      </li>
+    </ul>
+  </div>
+</footer>

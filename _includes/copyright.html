@@ -1,0 +1,26 @@
+{%- assign post = include.post -%}
+{%- assign author = site.data.author -%}
+<div class="copyright">
+  <div class="copyright-title">
+    <p>{{ post.title }}</p>
+    <a href="{{ post.url | dream_url }}">{{ site.url }}{{ site.baseurl }}{{ post.url }}</a>
+  </div>
+  <div class="copyright-meta level">
+    <div class="level-item">
+      <h6>作者</h6>
+      <p>{{ post.author | default: author.displayName }}</p>
+    </div>
+    <div class="level-item">
+      <h6>发布于</h6>
+      <p>{{ post.date | date: "%Y-%m-%d" }}</p>
+    </div>
+    <div class="level-item">
+      <h6>更新于</h6>
+      <p>{{ post.last_modified_at | default: post.date | date: "%Y-%m-%d" }}</p>
+    </div>
+    <div class="level-item">
+      <h6>许可协议</h6>
+      <a rel="noopener" target="_blank" title="CC BY 4.0" href="https://creativecommons.org/licenses/by/4.0/deed.zh"><i class="icon ri-creative-commons-line"></i>CC BY 4.0</a>
+    </div>
+  </div>
+</div>

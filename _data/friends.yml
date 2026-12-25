@@ -1,0 +1,17 @@
+# 朋友圈（对应 Halo 朋友圈插件）
+# 静态站无法在构建时订阅 RSS，这里改为手动维护好友动态展示。
+# 如需真实订阅，可接入第三方 RSS 聚合服务（如 RSSHub / Follow）后在此填写数据。
+- title: 玖涯博客
+  link: https://blog.nineya.com
+  description: Dream 主题原作者，记录技术、生活与折腾。
+  url: https://blog.nineya.com
+  logo: https://blog.nineya.com/logo.png
+  author: 玖涯
+  pubDate: 2026-01-01 00:00:00
+- title: Halo 官方博客
+  link: https://halo.run
+  description: Halo 建站工具最新动态与教程。
+  url: https://halo.run
+  logo: https://halo.run/logo
+  author: Halo
+  pubDate: 2026-01-01 00:00:00

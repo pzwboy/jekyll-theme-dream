@@ -1,0 +1,163 @@
+{%- assign theme = site.data.theme -%}
+{%- assign author = site.data.author -%}
+{%- assign menu = site.data.menu -%}
+{%- assign stats = site.data.dream_stats -%}
+{%- assign bi = theme.basic_info -%}
+{%- assign bs = theme.basic_style -%}
+<header class="navbar">
+  <div class="navbar-above">
+    <div class="{% if bs.sidebar_column != 'all' %}container two-column{% else %}container{% endif %}">
+      <i class="ri-list-unordered navbar-slideicon"></i>
+      <a class="navbar-item logo-title" href="{{ '/' | dream_url }}">
+        {%- if site.logo == nil or site.logo == '' -%}
+          {{ site.title }}
+        {%- else -%}
+          <img class="logo-img" src="{{ site.logo | dream_url }}" alt="{{ site.title }}" height="28">
+          {%- if bi.night_logo != nil and bi.night_logo != '' -%}
+          <img class="logo-img-dark" src="{{ bi.night_logo | dream_url }}" alt="{{ site.title }}" height="28">
+          {%- else -%}
+          <img class="logo-img-dark" src="{{ site.logo | dream_url }}" alt="{{ site.title }}" height="28">
+          {%- endif -%}
+        {%- endif -%}
+      </a>
+      <nav class="navbar-nav active-animate">
+        {%- for item in menu -%}
+          {%- assign children_size = item.children | size -%}
+          {%- if children_size == 0 -%}
+            <a class="item" href="{{ item.url | default: '/' | dream_url }}" target="{{ item.target }}" title="{{ item.desc | default: item.name }}">
+              {%- if item.icon != nil and item.icon != '' -%}<i class="m-icon {{ item.icon }}"></i>{%- endif -%}
+              {{ item.name }}
+            </a>
+          {%- else -%}
+            <div class="item-dropdown" trigger="hover" placement="60px">
+              <div class="item-dropdown-link">
+                <a class="item" href="{{ item.url | default: 'javascript:' | dream_url }}" target="{{ item.target }}" title="{{ item.desc | default: item.name }}">
+                  {%- if item.icon != nil and item.icon != '' -%}<i class="m-icon {{ item.icon }}"></i>{%- endif -%}
+                  {{ item.name }}
+                </a>
+                <i class="ri-arrow-down-s-line item-dropdown-link-icon" style="color:var(--main)"></i>
+              </div>
+              <nav class="item-dropdown-menu">
+                {%- for dropdown in item.children -%}
+                  <li class="item-sub-li">
+                    <a class="item" href="{{ dropdown.url | default: 'javascript:' | dream_url }}" target="{{ dropdown.target }}" title="{{ dropdown.desc | default: dropdown.name }}">
+                      {%- if dropdown.icon != nil and dropdown.icon != '' -%}<i class="m-icon {{ dropdown.icon }}"></i>{%- endif -%}
+                      {{ dropdown.name }}
+                    </a>
+                    {%- assign sub_size = dropdown.children | size -%}
+                    {%- if sub_size > 0 -%}
+                    <ol class="item-sub">
+                      {%- for child in dropdown.children -%}
+                      <li>
+                        <a class="item" href="{{ child.url | default: 'javascript:' | dream_url }}" target="{{ child.target }}" title="{{ child.desc | default: child.name }}">
+                          {%- if child.icon != nil and child.icon != '' -%}<i class="m-icon {{ child.icon }}"></i>{%- endif -%}
+                          {{ child.name }}
+                        </a>
+                      </li>
+                      {%- endfor -%}
+                    </ol>
+                    {%- endif -%}
+                  </li>
+                {%- endfor -%}
+              </nav>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </nav>
+      {%- if site.search.enable -%}
+      <div class="navbar-search">
+        <button onclick="javascript:DreamSearch.open();" class="submit" aria-label="搜索按钮" style="border-radius: 17px;"><i class="ri-search-line"></i></button>
+      </div>
+      <i class="ri-search-line navbar-searchicon" onclick="javascript:DreamSearch.open();"></i>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <div class="navbar-slideout">
+    <div class="navbar-slideout-wrap">
+      <div class="navbar-slideout-author">
+        <img width="50" height="50" src="{{ author.avatar | dream_url }}" alt="{{ author.displayName }}" class="avatar"/>
+        <div class="info">
+          <p class="link">{{ author.displayName }}</p>
+          <p class="motto">{{ author.bio }}</p>
+        </div>
+      </div>
+      {%- assign stat_items_size = theme.sidebar.custom_stats | size -%}
+      {%- if stat_items_size > 0 -%}
+      <ul class="navbar-slideout-menu">
+        {%- for item in theme.sidebar.custom_stats -%}
+        <li class="item">
+          {%- case item.type -%}
+          {%- when 'visit' -%}
+            <div><i class="ri-pie-chart-line"></i><span>累计收获 <strong>{{ stats.visit }}</strong> 次访问</span></div>
+          {%- when 'upvote' -%}
+            <div><i class="ri-thumb-up-line"></i><span>累计收获 <strong>{{ stats.upvote }}</strong> 个点赞</span></div>
+          {%- when 'comment' -%}
+            <div><i class="ri-message-2-line"></i><span>累计收到 <strong>{{ stats.comment }}</strong> 条评论</span></div>
+          {%- when 'category' -%}
+            <div><i class="ri-apps-line"></i><span>累计创建 <strong>{{ stats.category }}</strong> 个分类</span></div>
+          {%- when 'tag' -%}
+            <div><i class="ri-price-tag-2-line"></i><span>累计创建 <strong>{{ stats.tag }}</strong> 个标签</span></div>
+          {%- else -%}
+            <div><i class="ri-edit-circle-line"></i><span>累计撰写 <strong>{{ stats.post }}</strong> 篇文章</span></div>
+          {%- endcase -%}
+        </li>
+        {%- endfor -%}
+      </ul>
+      {%- endif -%}
+      <ul class="navbar-slideout-menu not-toc">
+        <li>
+          <a class="link panel" href="#" rel="nofollow">
+            <span>导航</span>
+            <i class="ri-arrow-right-s-line"></i>
+          </a>
+          <ul class="slides panel-body panel-side-menu">
+            {%- for item in menu -%}
+            <li>
+              {%- assign children_size = item.children | size -%}
+              {%- if children_size == 0 -%}
+                <a class="link" href="{{ item.url | default: '/' | dream_url }}" title="{{ item.name }}">{{ item.name }}</a>
+              {%- else -%}
+                <div class="link panel">
+                  <a href="{{ item.url | default: 'javascript:' | dream_url }}" title="{{ item.name }}">{{ item.name }}</a>
+                  <i class="ri-arrow-right-s-line"></i>
+                </div>
+                <ul class="slides panel-body">
+                  {%- for dropdown in item.children -%}
+                  <li>
+                    {%- assign sub_size = dropdown.children | size -%}
+                    {%- if sub_size == 0 -%}
+                      <a class="link" href="{{ dropdown.url | default: 'javascript:' | dream_url }}" title="{{ dropdown.name }}">{{ dropdown.name }}</a>
+                    {%- else -%}
+                      <div class="link panel">
+                        <a href="{{ dropdown.url | default: 'javascript:' | dream_url }}" title="{{ dropdown.name }}">{{ dropdown.name }}</a>
+                        <i class="ri-arrow-right-s-line"></i>
+                      </div>
+                      <ul class="slides panel-body">
+                        {%- for child in dropdown.children -%}
+                        <li>
+                          <a class="link" href="{{ child.url | default: 'javascript:' | dream_url }}" title="{{ child.name }}">{{ child.name }}</a>
+                        </li>
+                        {%- endfor -%}
+                      </ul>
+                    {%- endif -%}
+                  </li>
+                  {%- endfor -%}
+                </ul>
+              {%- endif -%}
+            </li>
+            {%- endfor -%}
+          </ul>
+        </li>
+      </ul>
+      {%- if bs.drawer_toc -%}
+      <ul class="navbar-slideout-menu is-toc">
+        <a class="link in" href="#" rel="nofollow"><span>目录</span></a>
+        <div class="toc-content"></div>
+      </ul>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <div class="navbar-mask"></div>
+</header>

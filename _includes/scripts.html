@@ -1,0 +1,56 @@
+{%- assign theme = site.data.theme -%}
+{%- assign bs = theme.basic_style -%}
+{%- assign enhance = theme.enhance -%}
+{%- assign custom = theme.custom -%}
+{%- assign version = site.theme_version | default: "1.0.6" -%}
+<script src="{{ '/assets/js/utils.min.js' | dream_url }}?mew={{ version }}"></script>
+<script src="{{ '/assets/js/jekyll-dream.js' | dream_url }}?mew={{ version }}"></script>
+<script src="{{ '/assets/js/btoc.min.js' | dream_url }}?mew={{ version }}"></script>
+{% if is_first_index and bs.carousel_options.size > 0 %}
+<script data-pjax src="{{ '/assets/lib/swiper@8.4.6/swiper-bundle.min.js' | dream_url }}"></script>
+{% endif %}
+<script src="{{ '/assets/js/common.min.js' | dream_url }}?mew={{ version }}"></script>
+
+{% if is_post %}
+<script data-pjax src="{{ '/assets/lib/highlightjs@11.5.1/highlight.min.js' | dream_url }}"></script>
+<script data-pjax src="{{ '/assets/lib/clipboard@2.0.10/clipboard.min.js' | dream_url }}"></script>
+{% if enable_katex %}
+<script data-pjax src="{{ '/assets/lib/katex@0.12.0/katex.min.js' | dream_url }}"></script>
+<script data-pjax src="{{ '/assets/lib/katex@0.12.0/contrib/auto-render.min.js' | dream_url }}"></script>
+<script data-pjax src="{{ '/assets/js/dream-katex.js' | dream_url }}?mew={{ version }}"></script>
+{% endif %}
+{% if enable_share %}
+<script data-pjax src="{{ '/assets/js/dshare.min.js' | dream_url }}?mew={{ version }}"></script>
+{% endif %}
+<script data-pjax src="{{ '/assets/js/post.min.js' | dream_url }}?mew={{ version }}"></script>
+{% if is_journals %}
+<script data-pjax src="{{ '/assets/js/journals.min.js' | dream_url }}?mew={{ version }}"></script>
+{% endif %}
+{% endif %}
+{% if is_photos %}
+<script data-pjax src="{{ '/assets/lib/justifiedGallery@3.8.1/jquery.justifiedGallery.min.js' | dream_url }}"></script>
+{% endif %}
+
+<script src="{{ '/assets/js/mew-custom.min.js' | dream_url }}?mew={{ version }}"></script>
+
+{% if bs.load_progress != nil and bs.load_progress != 'none' %}
+<script src="{{ '/assets/js/dprogress.min.js' | dream_url }}?mew={{ version }}"></script>
+{% endif %}
+{% if enhance.enable_pjax %}
+<script src="{{ '/assets/lib/jquery-pjax@2.0.1/jquery.pjax.min.js' | dream_url }}"></script>
+<script src="{{ '/assets/js/pjax.min.js' | dream_url }}?mew={{ version }}"></script>
+{% endif %}
+<script async src="{{ '/assets/lib/qmsg/qmsg.min.js' | dream_url }}"></script>
+
+{% if is_post or is_photos %}
+<script data-pjax async src="{{ '/assets/lib/fancybox@5.3.7/jquery.fancybox.min.js' | dream_url }}"></script>
+{% endif %}
+
+{% if enhance.enable_busuanzi == true or enhance.enable_busuanzi == 'hide' or enhance.enable_busuanzi == 'true' %}
+<script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+{% endif %}
+
+{{ custom.external_js_body }}
+{% if custom.inline_js_body != nil and custom.inline_js_body != '' %}
+<script type="text/javascript">{{ custom.inline_js_body }}</script>
+{% endif %}

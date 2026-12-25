@@ -1,0 +1,64 @@
+---
+layout: default
+---
+{%- assign theme = site.data.theme -%}
+{%- assign pagecfg = theme.page_config -%}
+{%- assign groups = site.data.links -%}
+{%- assign author = site.data.author -%}
+{%- assign default_avatar = pagecfg.links_default_avatar | default: '/assets/img/avatar.svg' -%}
+<div class="card">
+  {% if pagecfg.links_thumbnail != nil and pagecfg.links_thumbnail != '' %}
+  <div class="card-image cover-image" style="background-image: url({{ pagecfg.links_thumbnail }})"></div>
+  {% endif %}
+  <div class="card-content main">
+    <h1 class="title">友情链接 - {{ author.displayName }} 的小伙伴们</h1>
+    <div class="main-content">
+      {% for group in groups %}
+      {% assign links_size = group.links | size %}
+      {% if links_size > 0 %}
+      <div class="links">
+        <h3 class="link-title" id="toc{{ forloop.index0 }}">{{ group.displayName | default: '小伙伴们' }}</h3>
+        <ul class="link-items">
+          {% for link in group.links %}
+          <li>
+            <a class="links-item" href="{{ link.url }}" rel="noopener noreferrer" target="_blank" title="{{ link.description }}">
+              {% if link.logo != nil and link.logo != '' %}
+              <img class="not-gallery" title="{{ link.displayName }}" src="{{ link.logo }}" alt="{{ link.displayName }}">
+              {% else %}
+              <img class="not-gallery" title="{{ link.displayName }}" src="{{ default_avatar | dream_url }}" alt="{{ link.displayName }}">
+              {% endif %}
+              <span class="link-name">{{ link.displayName }}</span>
+              <div class="link-desc">{{ link.description | default: '他还没有自我介绍呢' }}</div>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      {% endfor %}
+      {% if pagecfg.show_exchange_info or pagecfg.links_info != nil and pagecfg.links_info != '' %}
+      <hr/>
+      {% endif %}
+      {% if pagecfg.show_exchange_info %}
+      {% assign blogger_avatar = pagecfg.links_blogger_avatar | default: author.avatar %}
+      申请友链的方法：
+      <ul>
+        <li>名称：{{ site.title }}</li>
+        <li>地址：<a href="{{ '/' | dream_url }}">{{ site.url }}{{ site.baseurl }}/</a></li>
+        <li>图标：<a href="{{ blogger_avatar | dream_url }}">{{ site.url }}{{ blogger_avatar | dream_url }}</a></li>
+        <li>描述：{{ author.bio }}</li>
+      </ul>
+      {% endif %}
+      {% if pagecfg.links_info != nil and pagecfg.links_info != '' %}
+      <div>{{ pagecfg.links_info }}</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% assign link_comment = false %}
+{% if pagecfg.link_enable_comment and site.comments.enable and site.comments.provider != 'none' and site.comments.provider %}
+  {% assign link_comment = true %}
+{% endif %}
+{% if link_comment %}
+  {% include comments.html identifier='/links/' %}
+{% endif %}
