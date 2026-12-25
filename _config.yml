@@ -15,7 +15,7 @@ lang: zh-CN
 timezone: Asia/Shanghai
 
 # 主题版本号（用于静态资源缓存刷新，对应 ?mew= 参数）
-theme_version: "1.0.6"
+theme_version: "1.0.7"
 
 # 站点 Logo 与作者信息（作者信息在 _data/author.yml 中配置）
 logo: "/assets/img/logo.png"

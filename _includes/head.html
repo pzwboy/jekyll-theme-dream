@@ -3,7 +3,7 @@
 {%- assign bs = theme.basic_style -%}
 {%- assign enhance = theme.enhance -%}
 {%- assign custom = theme.custom -%}
-{%- assign version = site.theme_version | default: "1.0.6" -%}
+{%- assign version = site.theme_version | default: "1.0.7" -%}
 
 {%- if page.description and page.description != '' -%}
   {%- assign head_description = page.description -%}
@@ -60,6 +60,9 @@
 {% endif %}
 
 <link rel="stylesheet" href="{{ '/assets/css/mew-custom.min.css' | dream_url }}?mew={{ version }}">
+{% if site.search.enable %}
+<link rel="stylesheet" href="{{ '/assets/css/dream-search.css' | dream_url }}?mew={{ version }}">
+{% endif %}
 {% if is_post or is_photos %}
 <link data-pjax rel="stylesheet" href="{{ '/assets/lib/fancybox@5.3.7/jquery.fancybox.min.css' | dream_url }}">
 {% endif %}

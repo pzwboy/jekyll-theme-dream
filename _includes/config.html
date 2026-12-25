@@ -87,7 +87,7 @@
   {% endif %}
   /** 主题配置 */
   const DreamConfig = {};
-  DreamConfig["theme_version"] = {{ site.theme_version | default: "1.0.6" | jsonify }};
+  DreamConfig["theme_version"] = {{ site.theme_version | default: "1.0.7" | jsonify }};
   DreamConfig["theme_base"] = {{ '/assets' | dream_url | jsonify }};
   {% if postcfg.code_fold_line != nil and postcfg.code_fold_line != '' %}
   DreamConfig["code_fold_line"] = {{ postcfg.code_fold_line | jsonify }};
