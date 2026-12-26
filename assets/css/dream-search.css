@@ -78,6 +78,7 @@
 .dream-search-input-wrap:focus-within {
   border-color: var(--theme, #50bfff);
   box-shadow: 0 0 0 4px rgba(80, 191, 255, 0.16);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--theme, #50bfff) 16%, transparent);
 }
 
 .dream-search-input-wrap > i {
@@ -261,8 +262,8 @@
 
 .dream-search-item.active {
   color: #ffffff;
-  background: linear-gradient(135deg, var(--theme, #50bfff), #3d8fe0);
-  box-shadow: 0 6px 16px -6px rgba(64, 158, 255, 0.65);
+  background: var(--theme, #50bfff);
+  box-shadow: var(--box-shadow, 0 0 10px -5px #949494);
 }
 
 .dream-search-item.active .dream-search-icon,
