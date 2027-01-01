@@ -1,21 +1,30 @@
 (function () {
-  var STORAGE_KEY = 'dream-search-history';
-  var MAX_HISTORY = 10;
+  /* 社区版搜索插件的历史记录结构与存储键（这里使用独立命名空间） */
+  var HISTORY_KEY = 'dream:search-widgets:history:hits';
+  var MAX_HISTORY_ITEMS = 50;
+  var SEARCH_DELAY = 180;
+  var MAX_RESULTS = 20;
 
   var root = null;
   var input = null;
-  var results = null;
-  var section = null;
-  var clearBtn = null;
+  var form = null;
+  var statusIcon = null;
+  var clearInputBtn = null;
+  var body = null;
 
   var indexUrl = '';
   var indexData = null;
   var indexLoading = null;
 
-  var historyList = [];
-  var items = [];
-  var activeIndex = -1;
+  var historyHits = [];
+  var keyword = '';
+  var searchResult = null;
+  var selectedIndex = 0;
+  var loading = false;
   var composing = false;
+  var debounceTimer = null;
+  var isActive = false;
+  var previouslyFocused = null;
 
   function escapeHtml(str) {
     return String(str == null ? '' : str)
@@ -26,331 +35,456 @@
       .replace(/'/g, '&#39;');
   }
 
-  function highlight(text, keyword) {
+  function highlight(text, key) {
     var str = String(text == null ? '' : text);
-    if (!keyword) return escapeHtml(str);
+    var kw = String(key || '').trim();
+    if (!kw) return escapeHtml(str);
     var lower = str.toLowerCase();
-    var key = String(keyword).toLowerCase();
+    var needle = kw.toLowerCase();
     var out = '';
     var from = 0;
     var idx;
-    while ((idx = lower.indexOf(key, from)) !== -1) {
-      out += escapeHtml(str.slice(from, idx)) + '<mark>' + escapeHtml(str.slice(idx, idx + key.length)) + '</mark>';
-      from = idx + key.length;
+    while ((idx = lower.indexOf(needle, from)) !== -1) {
+      out += escapeHtml(str.slice(from, idx)) +
+        '<mark>' + escapeHtml(str.slice(idx, idx + needle.length)) + '</mark>';
+      from = idx + needle.length;
     }
     out += escapeHtml(str.slice(from));
     return out;
+  }
+
+  function normalizeHit(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    var url = raw.url || raw.permalink || '';
+    if (!url) return null;
+    return {
+      title: raw.title || '',
+      url: url,
+      excerpt: raw.excerpt || raw.description || ''
+    };
   }
 
   /* ---------- 搜索历史 ---------- */
 
   function loadHistory() {
     try {
-      var raw = window.localStorage.getItem(STORAGE_KEY);
-      var parsed = raw ? JSON.parse(raw) : [];
-      historyList = Array.isArray(parsed)
-        ? parsed.filter(function (item) { return typeof item === 'string' && item.trim(); }).slice(0, MAX_HISTORY)
-        : [];
+      var parsed = JSON.parse(window.localStorage.getItem(HISTORY_KEY) || '[]');
+      if (!Array.isArray(parsed)) {
+        historyHits = [];
+        return;
+      }
+      historyHits = parsed.map(normalizeHit).filter(Boolean).slice(0, MAX_HISTORY_ITEMS);
     } catch (e) {
-      historyList = [];
+      historyHits = [];
     }
   }
 
   function saveHistory() {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(historyList));
+      window.localStorage.setItem(HISTORY_KEY, JSON.stringify(historyHits));
     } catch (e) {
       /* 隐私模式或存储不可用时忽略 */
     }
   }
 
-  function addHistory(keyword) {
-    keyword = String(keyword || '').trim();
-    if (!keyword) return;
-    historyList = historyList.filter(function (item) { return item !== keyword; });
-    historyList.unshift(keyword);
-    if (historyList.length > MAX_HISTORY) historyList = historyList.slice(0, MAX_HISTORY);
+  function pushHistory(hit) {
+    var normalized = normalizeHit(hit);
+    if (!normalized) return;
+    historyHits = [normalized].concat(historyHits.filter(function (item) {
+      return item.url !== normalized.url;
+    })).slice(0, MAX_HISTORY_ITEMS);
     saveHistory();
   }
 
   function clearHistory() {
-    historyList = [];
-    saveHistory();
+    historyHits = [];
+    try {
+      window.localStorage.removeItem(HISTORY_KEY);
+    } catch (e) {
+      /* 忽略存储异常 */
+    }
+    selectedIndex = 0;
+    render();
   }
 
-  /* ---------- 搜索索引 ---------- */
+  /* ---------- 索引加载与搜索 ---------- */
 
   function loadIndex() {
     if (indexData) return Promise.resolve(indexData);
     if (indexLoading) return indexLoading;
     indexLoading = fetch(indexUrl)
-      .then(function (res) { return res.json(); })
-      .then(function (data) { indexData = Array.isArray(data) ? data : []; return indexData; })
-      .catch(function () { indexData = []; return indexData; });
+      .then(function (res) {
+        if (!res.ok) throw new Error('search index request failed');
+        return res.json();
+      })
+      .then(function (data) {
+        indexData = Array.isArray(data) ? data : [];
+        return indexData;
+      })
+      .catch(function () {
+        indexLoading = null;
+        return [];
+      });
     return indexLoading;
   }
 
-  /* ---------- 渲染 ---------- */
-
-  function showSection(visible) {
-    if (!section) return;
-    section.classList.toggle('is-hidden', !visible);
+  function performSearch(kw) {
+    loadIndex().then(function (data) {
+      if (kw !== keyword || !isActive) return;
+      var lower = kw.toLowerCase();
+      searchResult = data
+        .filter(function (item) {
+          var text = [
+            item.title,
+            item.excerpt,
+            (item.tags || []).join(' '),
+            (item.categories || []).join(' ')
+          ].join(' ').toLowerCase();
+          return text.indexOf(lower) !== -1;
+        })
+        .slice(0, MAX_RESULTS)
+        .map(normalizeHit)
+        .filter(Boolean);
+      loading = false;
+      selectedIndex = 0;
+      updateStatus();
+      render();
+    });
   }
 
-  function getNodes() {
-    return results ? Array.prototype.slice.call(results.querySelectorAll('.dream-search-item')) : [];
+  /* ---------- 状态与渲染 ---------- */
+
+  function getHits() {
+    return keyword ? (searchResult || []) : historyHits;
   }
 
-  function setActive(index, scroll) {
-    var nodes = getNodes();
+  function updateStatus() {
+    if (statusIcon) {
+      statusIcon.innerHTML = loading
+        ? '<i class="ri-loader-4-line dream-search-spin"></i>'
+        : '<i class="ri-search-line"></i>';
+    }
+    if (clearInputBtn) {
+      clearInputBtn.classList.toggle('is-hidden', !keyword);
+    }
+  }
+
+  function updateSelected(scroll) {
+    if (!body) return;
+    var nodes = body.querySelectorAll('.dream-search-item');
     if (!nodes.length) {
-      activeIndex = -1;
+      selectedIndex = 0;
       return;
     }
-    if (index < 0) index = nodes.length - 1;
-    if (index >= nodes.length) index = 0;
-    nodes.forEach(function (node, i) {
-      var selected = i === index;
-      node.classList.toggle('active', selected);
-      node.setAttribute('aria-selected', selected ? 'true' : 'false');
+    if (selectedIndex < 0) selectedIndex = 0;
+    if (selectedIndex >= nodes.length) selectedIndex = nodes.length - 1;
+    Array.prototype.forEach.call(nodes, function (node, i) {
+      var active = i === selectedIndex;
+      node.classList.toggle('active', active);
+      node.setAttribute('aria-selected', active ? 'true' : 'false');
     });
-    activeIndex = index;
-    if (scroll !== false) {
-      var target = nodes[index];
-      if (target && typeof target.scrollIntoView === 'function') {
-        target.scrollIntoView({ block: 'nearest' });
-      }
+    if (scroll && nodes[selectedIndex] && typeof nodes[selectedIndex].scrollIntoView === 'function') {
+      nodes[selectedIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }
 
-  function renderHistory() {
-    showSection(historyList.length > 0);
-    if (!historyList.length) {
-      renderEmpty();
-      return;
-    }
-    items = historyList.map(function (query) {
-      return { type: 'history', query: query };
-    });
-    results.innerHTML = historyList.map(function (query, i) {
-      return '<div class="dream-search-item" role="option" aria-selected="false" data-index="' + i + '" data-query="' + escapeHtml(query) + '">' +
-        '<i class="ri-history-line dream-search-icon"></i>' +
+  function renderItem(hit, index, iconClass) {
+    var active = index === selectedIndex;
+    var desc = hit.excerpt ? '<p class="dream-search-item-desc">' +
+      highlight(hit.excerpt, keyword) + '</p>' : '';
+    return '<li class="dream-search-entry">' +
+      '<a class="dream-search-item' + (active ? ' active' : '') + '"' +
+      ' role="option" aria-selected="' + (active ? 'true' : 'false') + '"' +
+      ' data-index="' + index + '" href="' + escapeHtml(hit.url) + '">' +
+        '<i class="' + iconClass + ' dream-search-item-icon"></i>' +
         '<div class="dream-search-item-body">' +
-          '<div class="dream-search-item-title">' + highlight(query, '') + '</div>' +
+          '<h2 class="dream-search-item-title">' + highlight(hit.title, keyword) + '</h2>' +
+          desc +
         '</div>' +
-      '</div>';
-    }).join('');
-    setActive(0, false);
-  }
-
-  function renderResults(list, keyword) {
-    showSection(false);
-    if (!list.length) {
-      items = [];
-      activeIndex = -1;
-      results.innerHTML = '<div class="dream-search-empty">' +
-        '<i class="ri-search-eye-line"></i>' +
-        '<p>没有找到与「' + escapeHtml(keyword) + '」相关的文章</p>' +
-        '<span>换个关键词试试吧</span>' +
-      '</div>';
-      return;
-    }
-    items = list;
-    results.innerHTML = list.map(function (item, i) {
-      var tags = (item.tags || []).join(' / ');
-      return '<a class="dream-search-item" role="option" aria-selected="false" data-index="' + i + '" href="' + escapeHtml(item.url) + '">' +
-        '<i class="ri-file-text-line dream-search-icon"></i>' +
-        '<div class="dream-search-item-body">' +
-          '<div class="dream-search-item-title">' + highlight(item.title, keyword) + '</div>' +
-          '<div class="dream-search-item-excerpt">' + highlight(item.excerpt || tags || '', keyword) + '</div>' +
-        '</div>' +
-      '</a>';
-    }).join('');
-    setActive(0, false);
+        '<i class="ri-corner-down-left-line dream-search-item-enter"></i>' +
+      '</a>' +
+    '</li>';
   }
 
   function renderEmpty() {
-    items = [];
-    activeIndex = -1;
-    results.innerHTML = '<div class="dream-search-empty">' +
-      '<i class="ri-search-line"></i>' +
-      '<p>输入关键词开始搜索</p>' +
-      '<span>支持搜索标题、标签与摘要</span>' +
-    '</div>';
+    body.innerHTML = '<div class="dream-search-empty"><span>没有搜索结果</span></div>';
   }
 
-  function renderLoading() {
-    results.innerHTML = '<div class="dream-search-loading">' +
-      '<span class="dream-search-spinner"></span>' +
-      '<span>正在加载搜索索引...</span>' +
-    '</div>';
-  }
-
-  function performSearch() {
-    var keyword = String(input.value || '').trim();
-    if (!keyword) {
-      renderHistory();
+  function renderHistory() {
+    if (!historyHits.length) {
+      renderEmpty();
       return;
     }
-    if (!indexData) {
-      showSection(false);
-      renderLoading();
-      loadIndex().then(function () {
-        if (isOpen() && String(input.value || '').trim() === keyword) performSearch();
-      });
-      return;
-    }
-    var lower = keyword.toLowerCase();
-    var matched = indexData.filter(function (item) {
-      var text = [item.title, item.excerpt, (item.tags || []).join(' '), (item.categories || []).join(' ')].join(' ').toLowerCase();
-      return text.indexOf(lower) !== -1;
-    }).slice(0, 20);
-    renderResults(matched, keyword);
+    body.innerHTML =
+      '<div class="dream-search-history-head">' +
+        '<h3 class="dream-search-history-title">最近搜索</h3>' +
+        '<button type="button" id="dream-search-clear-history" class="dream-search-history-clear">清空</button>' +
+      '</div>' +
+      '<ul class="dream-search-list" role="list">' +
+        historyHits.map(function (hit, i) {
+          return renderItem(hit, i, 'ri-history-line');
+        }).join('') +
+      '</ul>';
   }
 
-  /* ---------- 交互 ---------- */
-
-  function activateNode(node) {
-    if (!node) return;
-    var query = node.getAttribute('data-query');
-    if (query !== null) {
-      input.value = query;
-      addHistory(query);
-      input.focus();
-      performSearch();
+  function renderResults() {
+    var hits = searchResult || [];
+    if (!hits.length) {
+      renderEmpty();
       return;
     }
-    addHistory(String(input.value || '').trim());
-    close();
-    /* 使用原生 click 触发跳转，保持与 Pjax 兼容 */
-    if (typeof node.click === 'function') {
-      node.click();
-    } else if (node.getAttribute('href')) {
-      window.location.href = node.getAttribute('href');
-    }
+    body.innerHTML =
+      '<ul class="dream-search-list" role="list">' +
+        hits.map(function (hit, i) {
+          return renderItem(hit, i, 'ri-file-text-line');
+        }).join('') +
+      '</ul>';
   }
 
-  function moveActive(step) {
-    var nodes = getNodes();
-    if (!nodes.length) return;
-    if (activeIndex < 0) {
-      setActive(step > 0 ? 0 : nodes.length - 1);
+  function render() {
+    if (!body) return;
+    if (keyword) {
+      renderResults();
     } else {
-      setActive(activeIndex + step);
+      renderHistory();
     }
   }
 
-  function isOpen() {
-    return !!root && root.classList.contains('active');
+  /* ---------- 输入 / 打开 / 关闭 ---------- */
+
+  function handleInput() {
+    keyword = input.value || '';
+    selectedIndex = 0;
+    updateStatus();
+    if (keyword === '') {
+      searchResult = null;
+      loading = false;
+      window.clearTimeout(debounceTimer);
+      render();
+      return;
+    }
+    loading = true;
+    updateStatus();
+    render();
+    window.clearTimeout(debounceTimer);
+    debounceTimer = window.setTimeout(function () {
+      performSearch(keyword);
+    }, SEARCH_DELAY);
+  }
+
+  function clearInput() {
+    keyword = '';
+    searchResult = null;
+    loading = false;
+    selectedIndex = 0;
+    window.clearTimeout(debounceTimer);
+    input.value = '';
+    updateStatus();
+    render();
+    try {
+      input.focus({ preventScroll: true });
+    } catch (e) {
+      input.focus();
+    }
   }
 
   function open() {
-    if (!root || isOpen()) return;
+    if (!root || isActive) return;
+    isActive = true;
+    previouslyFocused = document.activeElement && document.activeElement.isConnected
+      ? document.activeElement
+      : null;
+    keyword = '';
+    searchResult = null;
+    selectedIndex = 0;
+    loading = false;
+    window.clearTimeout(debounceTimer);
+    if (input) input.value = '';
+    loadHistory();
+    updateStatus();
+    render();
     root.classList.add('active');
     root.setAttribute('aria-hidden', 'false');
     document.documentElement.classList.add('disable-scroll');
-    input.value = '';
-    renderHistory();
-    loadIndex();
     window.setTimeout(function () {
+      if (!input) return;
       try {
         input.focus({ preventScroll: true });
       } catch (e) {
         input.focus();
       }
-    }, 60);
+    }, 0);
+    loadIndex();
   }
 
   function close() {
-    if (!root || !isOpen()) return;
+    if (!root || !isActive) return;
+    isActive = false;
+    window.clearTimeout(debounceTimer);
+    loading = false;
     root.classList.remove('active');
     root.setAttribute('aria-hidden', 'true');
     document.documentElement.classList.remove('disable-scroll');
+    var trigger = previouslyFocused;
+    previouslyFocused = null;
+    if (trigger && trigger.isConnected && typeof trigger.focus === 'function') {
+      try {
+        trigger.focus({ preventScroll: true });
+      } catch (e) {
+        trigger.focus();
+      }
+    }
   }
+
+  /* ---------- 选择与翻页 ---------- */
+
+  function moveSelection(step) {
+    var hits = getHits();
+    if (!hits.length) return;
+    selectedIndex = Math.min(Math.max(selectedIndex + step, 0), hits.length - 1);
+    updateSelected(true);
+  }
+
+  function activateSelected() {
+    var hits = getHits();
+    if (!hits.length) return;
+    var idx = Math.min(Math.max(selectedIndex, 0), hits.length - 1);
+    var hit = hits[idx];
+    if (!hit) return;
+    pushHistory(hit);
+    var node = body.querySelector('.dream-search-item[data-index="' + idx + '"]');
+    close();
+    if (node && typeof node.click === 'function') {
+      node.click();
+    } else {
+      window.location.href = hit.url;
+    }
+  }
+
+  function handleBodyClick(event) {
+    var target = event.target;
+    if (!target || !target.closest) return;
+
+    var clearNode = target.closest('#dream-search-clear-history');
+    if (clearNode) {
+      event.preventDefault();
+      clearHistory();
+      return;
+    }
+
+    var itemNode = target.closest('.dream-search-item');
+    if (!itemNode) return;
+    var hits = getHits();
+    var idx = parseInt(itemNode.getAttribute('data-index'), 10);
+    var hit = hits[idx];
+    if (!hit) return;
+
+    pushHistory(hit);
+    /* 不阻止默认跳转，保留 <a> 语义并兼容 Pjax；带修饰键时不关闭弹窗 */
+    if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      close();
+    }
+  }
+
+  /* ---------- 初始化 ---------- */
 
   function init() {
     root = document.getElementById('dream-search');
     if (!root) return;
     input = document.getElementById('dream-search-input');
-    results = document.getElementById('dream-search-results');
-    section = document.getElementById('dream-search-section');
-    clearBtn = document.getElementById('dream-search-clear');
+    form = root.querySelector('.dream-search-form');
+    statusIcon = document.getElementById('dream-search-status');
+    clearInputBtn = document.getElementById('dream-search-clear-input');
+    body = document.getElementById('dream-search-body');
     indexUrl = root.getAttribute('data-index') || '/search.json';
 
     loadHistory();
+    updateStatus();
+    render();
 
-    root.querySelector('.dream-search-mask').addEventListener('click', close);
-    document.getElementById('dream-search-close').addEventListener('click', close);
+    root.querySelector('.dream-search-layer').addEventListener('click', close);
 
-    clearBtn.addEventListener('click', function () {
-      clearHistory();
-      renderHistory();
-      input.focus();
+    if (form) {
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+      });
+    }
+
+    clearInputBtn.addEventListener('click', function (event) {
+      event.preventDefault();
+      clearInput();
     });
 
-    input.addEventListener('compositionstart', function () { composing = true; });
+    input.addEventListener('compositionstart', function () {
+      composing = true;
+    });
     input.addEventListener('compositionend', function () {
       composing = false;
-      performSearch();
+      handleInput();
     });
     input.addEventListener('input', function () {
-      if (!composing) performSearch();
+      if (!composing) handleInput();
     });
 
-    results.addEventListener('click', function (event) {
-      var node = event.target && event.target.closest ? event.target.closest('.dream-search-item') : null;
-      if (!node) return;
-      var query = node.getAttribute('data-query');
-      if (query !== null) {
-        event.preventDefault();
-        activateNode(node);
-        return;
+    body.addEventListener('click', handleBodyClick);
+
+    body.addEventListener('mouseover', function (event) {
+      var target = event.target;
+      var node = target && target.closest ? target.closest('.dream-search-item') : null;
+      if (!node || !body.contains(node)) return;
+      var idx = parseInt(node.getAttribute('data-index'), 10);
+      if (!isNaN(idx) && idx !== selectedIndex) {
+        selectedIndex = idx;
+        updateSelected(false);
       }
-      /* 普通结果：记录搜索词并关闭弹窗，链接跳转交给浏览器 / Pjax */
-      addHistory(String(input.value || '').trim());
-      close();
-    });
-
-    results.addEventListener('mousemove', function (event) {
-      var node = event.target && event.target.closest ? event.target.closest('.dream-search-item') : null;
-      if (!node) return;
-      var nodes = getNodes();
-      var idx = nodes.indexOf(node);
-      if (idx !== -1 && idx !== activeIndex) setActive(idx, false);
     });
 
     document.addEventListener('keydown', function (event) {
-      if ((event.ctrlKey || event.metaKey) && event.key && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        if (isOpen()) close(); else open();
+      var key = event.key || '';
+      if (!isActive) {
+        if ((event.ctrlKey || event.metaKey) && key.toLowerCase() === 'k') {
+          event.preventDefault();
+          open();
+        }
         return;
       }
-      if (!isOpen()) return;
 
-      if (event.key === 'Escape') {
+      if ((event.ctrlKey || event.metaKey) && key.toLowerCase() === 'k') {
+        event.preventDefault();
+        moveSelection(-1);
+        return;
+      }
+      if ((event.ctrlKey || event.metaKey) && key.toLowerCase() === 'j') {
+        event.preventDefault();
+        moveSelection(1);
+        return;
+      }
+      if (key === 'Escape') {
         event.preventDefault();
         close();
-      } else if (event.key === 'ArrowDown') {
+        return;
+      }
+      if (key === 'ArrowUp') {
         event.preventDefault();
-        moveActive(1);
-      } else if (event.key === 'ArrowUp') {
+        moveSelection(-1);
+        return;
+      }
+      if (key === 'ArrowDown') {
         event.preventDefault();
-        moveActive(-1);
-      } else if (event.key === 'Enter') {
+        moveSelection(1);
+        return;
+      }
+      if (key === 'Enter') {
         if (composing || event.isComposing) return;
-        var nodes = getNodes();
-        if (!nodes.length) return;
+        if (!getHits().length) return;
         event.preventDefault();
-        activateNode(nodes[activeIndex >= 0 ? activeIndex : 0]);
+        activateSelected();
       }
     });
 
-    if (window.jQuery) {
-      window.jQuery(document).on('pjax:end', function () {
-        /* Pjax 切换页面后关闭可能残留的弹窗 */
-        if (isOpen()) close();
-      });
-    }
+    document.addEventListener('pjax:end', function () {
+      if (isActive) close();
+    });
   }
 
   window.DreamSearch = { open: open, close: close };

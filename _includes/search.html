@@ -1,21 +1,29 @@
 <div id="dream-search" class="dream-search" aria-hidden="true" data-index="{{ '/search.json' | dream_url }}">
-  <div class="dream-search-mask"></div>
+  <div class="dream-search-layer" aria-hidden="true"></div>
   <div class="dream-search-panel" role="dialog" aria-modal="true" aria-label="站内搜索">
-    <div class="dream-search-input-wrap">
-      <i class="ri-search-line"></i>
-      <input id="dream-search-input" type="search" placeholder="输入关键词以搜索" autocomplete="off" spellcheck="false" aria-label="搜索关键词"/>
-      <button id="dream-search-close" type="button" aria-label="关闭搜索"><i class="ri-close-line"></i></button>
+    <div class="dream-search-header">
+      <form class="dream-search-form" role="search" novalidate>
+        <span id="dream-search-status" class="dream-search-form-icon" aria-hidden="true"><i class="ri-search-line"></i></span>
+        <input id="dream-search-input" type="search" placeholder="输入关键词以搜索" autocomplete="off" spellcheck="false" aria-label="输入关键词以搜索"/>
+        <button id="dream-search-clear-input" class="dream-search-form-clear is-hidden" type="button" aria-label="清空搜索词"><i class="ri-close-line"></i></button>
+      </form>
     </div>
-    <div id="dream-search-section" class="dream-search-section is-hidden">
-      <span>最近搜索</span>
-      <button id="dream-search-clear" type="button">清空</button>
-    </div>
-    <div id="dream-search-results" class="dream-search-results" role="listbox" aria-label="搜索结果"></div>
+    <div id="dream-search-body" class="dream-search-body"></div>
     <div class="dream-search-footer" aria-hidden="true">
-      <span class="dream-search-hint"><kbd>↑</kbd><kbd>↓</kbd>选择</span>
-      <span class="dream-search-hint"><kbd>↵</kbd>确认</span>
-      <span class="dream-search-hint"><kbd>esc</kbd>关闭</span>
+      <div class="dream-search-hint">
+        <kbd><i class="ri-arrow-up-line"></i></kbd>
+        <kbd><i class="ri-arrow-down-line"></i></kbd>
+        <span>选择</span>
+      </div>
+      <div class="dream-search-hint">
+        <kbd><i class="ri-corner-down-left-line"></i></kbd>
+        <span>确认</span>
+      </div>
+      <div class="dream-search-hint">
+        <kbd class="dream-search-kbd-text">esc</kbd>
+        <span>关闭</span>
+      </div>
     </div>
   </div>
 </div>
-<script src="{{ '/assets/js/dream-search.js' | dream_url }}?mew={{ site.theme_version | default: '1.0.7' }}" defer></script>
+<script src="{{ '/assets/js/dream-search.js' | dream_url }}?mew={{ site.theme_version | default: '1.0.8' }}" defer></script>

@@ -1,15 +1,32 @@
 /* ============================================================
- * Dream 站内搜索弹窗（参考 Halo 官方搜索插件界面，带开关动画）
+ * Dream 站内搜索弹窗
+ * 界面结构与动效参考 Halo 官方插件 plugin-search-widget
+ * 颜色变量沿用主题 head.html 中已有的 --halo-search-widget-* 映射
  * ============================================================ */
 
 .dream-search {
   position: fixed;
   inset: 0;
-  z-index: 9999;
+  z-index: 999;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 3em 0;
+  box-sizing: border-box;
   visibility: hidden;
   pointer-events: none;
-  transition: visibility 0s linear 0.4s;
+  transition: visibility 0s linear 0.15s;
   -webkit-tap-highlight-color: transparent;
+  font-size: var(--halo-search-widget-base-font-size, 1em);
+  font-family: var(
+    --halo-search-widget-base-font-family,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif
+  );
 }
 
 .dream-search.active {
@@ -18,84 +35,136 @@
   transition-delay: 0s;
 }
 
-.dream-search-mask {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background: rgba(15, 23, 42, 0.42);
-  -webkit-backdrop-filter: blur(6px) saturate(120%);
-  backdrop-filter: blur(6px) saturate(120%);
-  opacity: 0;
-  transition: opacity 0.28s ease, -webkit-backdrop-filter 0.28s ease, backdrop-filter 0.28s ease;
+.dream-search *,
+.dream-search *::before,
+.dream-search *::after {
+  box-sizing: border-box;
 }
 
-.dream-search.active .dream-search-mask {
+/* ---------- 遮罩层 ---------- */
+
+.dream-search-layer {
+  position: absolute;
+  inset: 0;
+  background: var(--halo-search-widget-modal-layer-color, rgb(107 114 128 / 0.75));
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.dream-search.active .dream-search-layer {
   opacity: 1;
 }
 
+html.night .dream-search-layer {
+  background: var(--halo-search-widget-modal-layer-color, rgb(0 0 0 / 0.8));
+}
+
+/* ---------- 弹窗面板 ---------- */
+
 .dream-search-panel {
-  position: absolute;
-  top: 11vh;
-  left: 50%;
+  --ds-rounded: var(
+    --halo-search-widget-base-rounded,
+    var(--halo-search-widget-base-border-radius, 0.4em)
+  );
+  --ds-base: var(
+    --halo-search-widget-base-bg-color,
+    var(--halo-search-widget-color-modal-content-bg, #ffffff)
+  );
+  --ds-modal: var(
+    --halo-search-widget-modal-bg-color,
+    var(--halo-search-widget-color-modal-content-bg, #f8fafc)
+  );
+  --ds-hit: var(
+    --halo-search-widget-hit-bg-color,
+    var(--halo-search-widget-color-result-item-bg, #ffffff)
+  );
+  --ds-divider: var(
+    --halo-search-widget-divider-color,
+    var(--halo-search-widget-color-form-divider, #f1f5f9)
+  );
+  --ds-primary: var(
+    --halo-search-widget-primary-color,
+    var(--halo-search-widget-color-form-input, #4ccba0)
+  );
+  --ds-muted: var(--halo-search-widget-muted-color, #6b7280);
+  --ds-content: var(
+    --halo-search-widget-content-color,
+    var(--halo-search-widget-color-form-input, #333333)
+  );
+
+  position: relative;
   z-index: 1;
   display: flex;
   flex-direction: column;
-  width: min(700px, calc(100vw - 32px));
-  max-height: 76vh;
-  padding: 18px 18px 10px;
-  box-sizing: border-box;
-  color: var(--dark-a, #4a4a4a);
-  background: var(--light-a, #ffffff);
-  border: 1px solid var(--light-b, #ebeef5);
-  border-radius: 12px;
-  box-shadow: 0 24px 64px -12px rgba(15, 23, 42, 0.35), 0 4px 16px rgba(15, 23, 42, 0.12);
+  width: calc(100vw - 20px);
+  max-width: 580px;
+  max-height: calc(100vh - 5em);
+  overflow: hidden;
+  color: var(--ds-content);
+  background: var(--ds-modal);
+  border-radius: var(--ds-rounded);
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
   opacity: 0;
-  transform: translate(-50%, -18px) scale(0.96);
-  transform-origin: center top;
-  transition: opacity 0.22s ease, transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease;
-  will-change: opacity, transform;
+  transform: translate3d(0, 10%, 0);
+  transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
 .dream-search.active .dream-search-panel {
   opacity: 1;
-  transform: translate(-50%, 0) scale(1);
+  transform: translate3d(0, 0, 0);
+  transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
-/* ---------- 输入框 ---------- */
+/* ---------- 顶部搜索栏 ---------- */
 
-.dream-search-input-wrap {
+.dream-search-header {
+  flex: none;
+  padding: 12px;
+  background: var(--ds-base);
+  border-bottom: 1px solid var(--ds-divider);
+}
+
+.dream-search-form {
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: 46px;
-  padding: 0 12px;
-  background: var(--light-a, #ffffff);
-  border: 2px solid var(--light-c, #dcdcdc);
-  border-radius: 8px;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  height: 48px;
+  padding: 0 10px;
+  margin: 0;
+  background: var(--ds-base);
+  border-radius: var(--ds-rounded);
+  box-shadow: 0 0 0 2px var(--ds-primary);
 }
 
-.dream-search-input-wrap:focus-within {
-  border-color: var(--theme, #50bfff);
-  box-shadow: 0 0 0 4px rgba(80, 191, 255, 0.16);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--theme, #50bfff) 16%, transparent);
-}
-
-.dream-search-input-wrap > i {
+.dream-search-form-icon {
   flex: none;
-  color: var(--theme, #50bfff);
-  font-size: 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--ds-primary);
+  font-size: 1.5rem;
   line-height: 1;
+}
+
+.dream-search-form-icon i {
+  display: block;
+  line-height: 1;
+}
+
+.dream-search-spin {
+  animation: dream-search-spin 0.8s linear infinite;
 }
 
 #dream-search-input {
   flex: 1;
   min-width: 0;
   height: 100%;
-  padding: 0;
-  color: var(--dark-a, #4a4a4a);
-  font-size: 1rem;
-  line-height: 1.4;
+  padding: 0 10px;
+  color: var(--ds-content);
+  font: inherit;
+  font-size: 1em;
+  line-height: 1.5;
   background: transparent;
   border: none;
   outline: none;
@@ -104,7 +173,8 @@
 }
 
 #dream-search-input::placeholder {
-  color: var(--dark-d, #9a9a9a);
+  color: var(--ds-muted);
+  opacity: 1;
 }
 
 #dream-search-input::-webkit-search-cancel-button,
@@ -112,116 +182,162 @@
   display: none;
 }
 
-#dream-search-close {
+.dream-search-form-clear {
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 20px;
+  height: 20px;
   padding: 0;
-  color: var(--dark-d, #9a9a9a);
-  font-size: 1.1rem;
+  color: var(--ds-muted);
+  font-size: 1.25rem;
+  line-height: 1;
   cursor: pointer;
   background: transparent;
   border: none;
-  border-radius: 6px;
-  transition: color 0.2s ease, background-color 0.2s ease, transform 0.25s ease;
+  transition: color 0.15s ease;
 }
 
-#dream-search-close:hover {
-  color: var(--dark-a, #4a4a4a);
-  background: var(--bg-b, #f2f6fc);
-  transform: rotate(90deg);
+.dream-search-form-clear i {
+  display: block;
+  line-height: 1;
 }
 
-/* ---------- 最近搜索标题栏 ---------- */
-
-.dream-search-section {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 4px 8px;
-  color: var(--dark-d, #9a9a9a);
-  font-size: 0.8rem;
-  line-height: 1.4;
+.dream-search-form-clear:hover {
+  color: var(--ds-content);
 }
 
-.dream-search-section.is-hidden {
+.dream-search-form-clear.is-hidden {
   display: none;
 }
 
-#dream-search-clear {
-  padding: 2px 6px;
-  color: var(--dark-d, #9a9a9a);
-  font-size: 0.8rem;
-  cursor: pointer;
-  background: transparent;
-  border: none;
-  border-radius: 4px;
-  transition: color 0.18s ease, background-color 0.18s ease;
-}
+/* ---------- 内容区域 ---------- */
 
-#dream-search-clear:hover {
-  color: var(--theme, #50bfff);
-  background: var(--bg-b, #f2f6fc);
-}
-
-/* ---------- 结果列表 ---------- */
-
-.dream-search-results {
+.dream-search-body {
   flex: 1 1 auto;
-  min-height: 150px;
-  max-height: 52vh;
-  padding: 2px 0;
-  margin: 0 -6px;
+  min-height: 0;
+  padding: 12px;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+  background: var(--ds-modal);
 }
 
-.dream-search-results::-webkit-scrollbar {
+.dream-search-body::-webkit-scrollbar {
   width: 6px;
 }
 
-.dream-search-results::-webkit-scrollbar-thumb {
-  background: var(--light-c, #dcdcdc);
+.dream-search-body::-webkit-scrollbar-thumb {
+  background: var(--halo-search-widget-divider-color, var(--light-c, #dcdcdc));
   border-radius: 3px;
 }
 
-.dream-search-results::-webkit-scrollbar-track {
+.dream-search-body::-webkit-scrollbar-track {
   background: transparent;
+}
+
+.dream-search-empty {
+  display: flex;
+  justify-content: center;
+  padding: 16px 0;
+  color: var(--ds-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* ---------- 最近搜索标题 ---------- */
+
+.dream-search-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dream-search-history-title {
+  margin: 0;
+  color: var(--ds-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.dream-search-history-clear {
+  padding: 0;
+  color: var(--ds-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  transition: color 0.15s ease;
+}
+
+.dream-search-history-clear:hover {
+  color: var(--ds-content);
+}
+
+/* ---------- 结果 / 历史列表 ---------- */
+
+.dream-search-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.dream-search-history-head + .dream-search-list {
+  margin-top: 12px;
+}
+
+.dream-search-entry {
+  padding: 0;
+  margin: 0;
+  list-style: none;
 }
 
 .dream-search-item {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 10px 12px;
-  margin: 2px 0;
-  color: inherit;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  color: var(--ds-content);
   text-decoration: none;
   cursor: pointer;
-  border-radius: 8px;
-  transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
+  background: var(--ds-hit);
+  border-radius: var(--ds-rounded);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.dream-search-item:hover:not(.active) {
-  background: var(--bg-b, #f2f6fc);
+.dream-search-item:hover,
+.dream-search-item:focus,
+.dream-search-item:visited {
+  color: var(--ds-content);
   text-decoration: none;
 }
 
-.dream-search-item:active {
-  transform: scale(0.995);
+.dream-search-item.active,
+.dream-search-item.active:hover,
+.dream-search-item.active:focus,
+.dream-search-item.active:visited {
+  color: #ffffff;
+  background: var(--ds-primary);
 }
 
-.dream-search-icon {
+.dream-search-item-icon {
   flex: none;
-  margin-top: 2px;
-  color: var(--dark-d, #9a9a9a);
-  font-size: 1.05rem;
-  line-height: 1.3;
-  transition: color 0.18s ease;
+  color: var(--ds-muted);
+  font-size: 1.15rem;
+  line-height: 1;
+  transition: color 0.15s ease;
+}
+
+.dream-search-item.active .dream-search-item-icon {
+  color: #ffffff;
 }
 
 .dream-search-item-body {
@@ -230,131 +346,71 @@
 }
 
 .dream-search-item-title {
-  overflow: hidden;
-  color: var(--title, #444444);
-  font-size: 0.95rem;
-  font-weight: 600;
-  line-height: 1.45;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  transition: color 0.18s ease;
+  margin: 0;
+  color: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  word-break: break-word;
 }
 
-.dream-search-item-excerpt {
-  display: -webkit-box;
-  margin-top: 3px;
-  overflow: hidden;
-  color: var(--dark-e, #7a7a7a);
-  font-size: 0.84rem;
-  line-height: 1.55;
+.dream-search-item-desc {
+  margin: 6px 0 0;
+  color: var(--ds-muted);
+  font-size: 0.75rem;
+  line-height: 1.5rem;
   word-break: break-word;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  transition: color 0.18s ease;
+  transition: color 0.15s ease;
+}
+
+.dream-search-item.active .dream-search-item-desc {
+  color: rgb(255 255 255 / 0.9);
 }
 
 .dream-search-item mark {
   padding: 0;
-  color: var(--theme, #50bfff);
-  font-weight: inherit;
+  color: var(--ds-primary);
+  font-weight: 600;
   background: transparent;
-}
-
-.dream-search-item.active {
-  color: #ffffff;
-  background: var(--theme, #50bfff);
-  box-shadow: var(--box-shadow, 0 0 10px -5px #949494);
-}
-
-.dream-search-item.active .dream-search-icon,
-.dream-search-item.active .dream-search-item-title,
-.dream-search-item.active .dream-search-item-excerpt {
-  color: #ffffff;
-}
-
-.dream-search-item.active .dream-search-item-excerpt {
-  color: rgba(255, 255, 255, 0.86);
 }
 
 .dream-search-item.active mark {
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.22);
-  border-radius: 2px;
+  text-decoration: underline;
 }
 
-/* ---------- 空状态 / 加载中 ---------- */
-
-.dream-search-empty,
-.dream-search-loading {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 150px;
-  padding: 18px 12px;
-  color: var(--dark-d, #9a9a9a);
-  font-size: 0.88rem;
-  text-align: center;
-  animation: dream-search-fade-in 0.28s ease both;
-}
-
-.dream-search-empty i {
-  color: var(--light-c, #dcdcdc);
-  font-size: 2rem;
+.dream-search-item-enter {
+  flex: none;
+  color: #ffffff;
+  font-size: 1.15rem;
   line-height: 1;
+  visibility: hidden;
 }
 
-.dream-search-empty p {
-  margin: 2px 0 0;
-}
-
-.dream-search-empty span {
-  color: var(--dark-d, #9a9a9a);
-  font-size: 0.8rem;
-  opacity: 0.85;
-}
-
-.dream-search-loading {
-  flex-direction: row;
-  gap: 10px;
-}
-
-.dream-search-spinner {
-  width: 16px;
-  height: 16px;
-  border: 2px solid var(--light-b, #ebeef5);
-  border-top-color: var(--theme, #50bfff);
-  border-radius: 50%;
-  animation: dream-search-spin 0.7s linear infinite;
+.dream-search-item.active .dream-search-item-enter {
+  visibility: visible;
 }
 
 /* ---------- 底部按键提示 ---------- */
 
 .dream-search-footer {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 16px;
-  padding: 10px 2px 2px;
-  margin-top: 8px;
-  color: var(--dark-d, #9a9a9a);
-  font-size: 0.76rem;
-  border-top: 1px solid var(--light-b, #ebeef5);
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity 0.24s ease 0.08s, transform 0.24s ease 0.08s;
-}
-
-.dream-search.active .dream-search-footer {
-  opacity: 1;
-  transform: translateY(0);
+  gap: 20px;
+  padding: 12px;
+  background: var(--ds-base);
+  border-top: 1px solid var(--ds-divider);
 }
 
 .dream-search-hint {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 6px;
+  color: var(--ds-muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
   white-space: nowrap;
 }
 
@@ -362,18 +418,34 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 5px;
-  color: var(--dark-b, #909399);
-  font-family: inherit;
-  font-size: 0.72rem;
+  min-width: 26px;
+  height: 26px;
+  padding: 4px 6px;
+  color: var(--ds-content);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.875rem;
   line-height: 1;
-  background: var(--bg-f, #f7f7f7);
-  border: 1px solid var(--light-b, #ebeef5);
-  border-radius: 4px;
-  box-shadow: 0 1px 0 var(--light-c, #dcdcdc);
-  box-sizing: border-box;
+  background: var(--ds-base);
+  border: 1px solid var(--halo-search-widget-kbd-border-color, var(--light-c, #e2e8f0));
+  border-radius: var(--ds-rounded);
+  box-shadow: var(--halo-search-widget-kbd-shadow, 0 2px 0 0 rgb(0 0 0 / 0.08));
+}
+
+.dream-search-hint kbd i {
+  display: block;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.dream-search-hint kbd.dream-search-kbd-text {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+html.night .dream-search-hint kbd {
+  box-shadow: var(--halo-search-widget-kbd-shadow, 0 2px 0 0 rgb(255 255 255 / 0.1));
 }
 
 /* ---------- 动画 ---------- */
@@ -384,47 +456,24 @@
   }
 }
 
-@keyframes dream-search-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 /* ---------- 响应式 ---------- */
 
 @media (max-width: 640px) {
+  .dream-search {
+    padding: 1.5em 0;
+  }
+
   .dream-search-panel {
-    top: 7vh;
-    width: calc(100vw - 24px);
-    max-height: 82vh;
-    padding: 14px 12px 8px;
-    border-radius: 12px;
-  }
-
-  .dream-search-input-wrap {
-    height: 42px;
-  }
-
-  #dream-search-input {
-    font-size: 0.95rem;
-  }
-
-  .dream-search-results {
-    max-height: 56vh;
+    max-height: calc(100vh - 3em);
   }
 
   .dream-search-footer {
-    gap: 10px;
-    font-size: 0.72rem;
+    gap: 12px;
+    padding: 10px 12px;
   }
 
-  .dream-search-item {
-    padding: 9px 10px;
+  .dream-search-hint {
+    font-size: 0.72rem;
   }
 }
 
@@ -432,14 +481,14 @@
 
 @media (prefers-reduced-motion: reduce) {
   .dream-search,
-  .dream-search-mask,
+  .dream-search-layer,
   .dream-search-panel,
-  .dream-search-input-wrap,
   .dream-search-item,
-  .dream-search-footer,
-  .dream-search-empty,
-  .dream-search-loading,
-  .dream-search-spinner {
+  .dream-search-item-icon,
+  .dream-search-item-desc,
+  .dream-search-form-clear,
+  .dream-search-history-clear,
+  .dream-search-spin {
     transition: none !important;
     animation: none !important;
   }
