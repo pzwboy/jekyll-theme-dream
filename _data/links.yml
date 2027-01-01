@@ -12,5 +12,9 @@
       description: Transform your plain text into static websites and blogs
     - displayName: 玖涯博客
       url: https://blog.nineya.com
-      logo: https://blog.nineya.com/logo.png
+      logo: https://blog.nineya.com/upload/2023/04/favicon.ico
       description: Dream 主题原作者
+    - displayName: Pzwboy's Blog
+      url: https://www.pzwboy.top/
+      logo: https://file.pzwboy.top/pzwboy.png
+      description: Pzwboy的个人博客。

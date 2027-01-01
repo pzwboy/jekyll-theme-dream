@@ -28,7 +28,16 @@
 | 1.0.8 | 1.0.6 |
 
 
+## 四、移植保留
 
-## 四、许可证
+- 原有的全部视觉样式与 CSS/JS 资源；
+- 暗色模式、代码块折叠、图片预览、樱花特效等前端交互；
+- 主题的配置项语义（迁移到 `_data/theme.yml`）。
+
+## 五、许可证
 
 [The MIT License](https://github.com/pzwboy/jekyll-theme-dream/blob/main/LICENSE)
+
+* * *
+
+> 愿每一篇文字，都能在梦境里找到回声。

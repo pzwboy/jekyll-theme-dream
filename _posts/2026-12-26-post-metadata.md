@@ -4,7 +4,7 @@ date: 2026-12-26 10:00:00 +0800
 categories: [指南]
 tags: [Jekyll, 元数据, 主题]
 description: 介绍 Dream 主题支持的文章 front matter 元数据：置顶、封面、摘要、KaTeX、版权声明、分享、打赏与评论开关等。
-cover: https://picsum.photos/seed/dream-meta/1200/600
+cover: https://www.dmoe.cc/random.php
 pinned: false
 thumbnail_mode: default
 tips: 这是一条文章顶部提示（tips 字段示例），可以填写任意文本或 HTML。

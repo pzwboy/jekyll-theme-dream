@@ -4,7 +4,7 @@ date: 2026-12-20 09:30:00 +0800
 categories: [随笔]
 tags: [Dream, Jekyll, 主题]
 pinned: true
-cover: https://picsum.photos/seed/dream-cover-1/1200/600
+cover: https://www.dmoe.cc/random.php
 description: 梦之城，童话梦境。这是一篇置顶示例文章，用来展示主题的背景图模式与置顶效果。
 stats:
   visit: 1280

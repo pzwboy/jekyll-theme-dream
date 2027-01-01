@@ -3,7 +3,7 @@ title: 冬季番剧追番清单
 date: 2026-12-05 19:00:00 +0800
 categories: [二次元]
 tags: [动漫, 追番]
-cover: https://picsum.photos/seed/dream-cover-3/1200/600
+cover: https://www.dmoe.cc/random.php
 thumbnail_mode: small
 description: 这个冬天值得一看的动画作品，以及我个人的追番安排。
 stats:
