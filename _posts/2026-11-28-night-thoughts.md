@@ -6,7 +6,6 @@ tags: [生活, 思考]
 description: 夜深人静时的一些零碎念头，关于写博客这件事。
 stats:
   visit: 268
-  upvote: 31
   comment: 3
 ---
 

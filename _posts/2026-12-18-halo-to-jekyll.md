@@ -7,7 +7,6 @@ cover: https://picsum.photos/seed/dream-cover-2/1200/600
 description: 记录将 Halo 2.x 的 Dream 主题移植到 Jekyll 的方案设计与实现细节。
 stats:
   visit: 860
-  upvote: 42
   comment: 8
 ---
 
@@ -25,7 +24,7 @@ Halo 2.x 的主题模板使用 Thymeleaf，而 Jekyll 使用 Liquid。两者在�
 
 ## 需要注意的差异
 
-- Halo 的文章统计、点赞、评论依赖服务端 API，静态站需要用第三方服务或本地存储替代；
+- Halo 的文章统计、评论依赖服务端 API，静态站需要用第三方服务或本地存储替代；
 - 主题配置从后台表单变为 YAML 文件，修改后需要重新构建；
 - 分类、标签、归档页由 `_plugins/dream.rb` 自动生成。
 

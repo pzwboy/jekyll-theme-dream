@@ -17,7 +17,6 @@ author: 玖涯
 last_modified_at: 2026-12-28 09:00:00 +0800
 stats:
   visit: 320
-  upvote: 18
   comment: 5
 ---
 
@@ -47,7 +46,6 @@ author: 玖涯
 last_modified_at: 2026-12-28 09:00:00 +0800
 stats:
   visit: 320
-  upvote: 18
   comment: 5
 ---
 ```
@@ -73,7 +71,6 @@ stats:
 | `author` | 文本 | `_data/author.yml` 的 `displayName` | 覆盖版权声明中显示的作者名称。 |
 | `last_modified_at` | 日期时间 | 等于 `date` | 最后更新日期，用于版权声明的“更新于”和文章失效提示。 |
 | `stats.visit` | 数字 | `0` | 展示用阅读量。静态站没有后端，此处填写的是展示初始值。 |
-| `stats.upvote` | 数字 | `0` | 展示用点赞数，同时作为点赞按钮的初始点赞数；用户点赞会保存在浏览器本地。 |
 | `stats.comment` | 数字 | `0` | 展示用评论数，同样为静态展示值。 |
 
 ## 覆盖优先级

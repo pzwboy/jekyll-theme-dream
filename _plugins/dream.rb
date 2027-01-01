@@ -207,7 +207,6 @@ module Dream
         "category" => categories.size,
         "tag" => tags.size,
         "visit" => (stats["visit"] || 0).to_i,
-        "upvote" => (stats["upvote"] || 0).to_i,
         "comment" => (stats["comment"] || 0).to_i
       }
 

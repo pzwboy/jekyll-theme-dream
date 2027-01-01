@@ -8,7 +8,6 @@ thumbnail_mode: small
 description: 这个冬天值得一看的动画作品，以及我个人的追番安排。
 stats:
   visit: 392
-  upvote: 18
   comment: 6
 ---
 

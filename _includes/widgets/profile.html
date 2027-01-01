@@ -29,8 +29,6 @@
         {%- case item.type -%}
           {%- when 'visit' -%}
           <div><p class="heading">访问</p><p class="value" title="{{ stats.visit }}">{% include widgets/stat_value.html value=stats.visit %}</p></div>
-          {%- when 'upvote' -%}
-          <div><p class="heading">点赞</p><p class="value" title="{{ stats.upvote }}">{% include widgets/stat_value.html value=stats.upvote %}</p></div>
           {%- when 'comment' -%}
           <div><p class="heading">评论</p><p class="value" title="{{ stats.comment }}">{% include widgets/stat_value.html value=stats.comment %}</p></div>
           {%- when 'category' -%}

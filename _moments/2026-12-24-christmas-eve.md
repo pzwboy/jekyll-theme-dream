@@ -1,7 +1,6 @@
 ---
 title: 平安夜
 date: 2026-12-24 21:30:00 +0800
-likes: 8
 comments: 2
 images:
   - https://picsum.photos/seed/dream-moment-1/900/600

@@ -336,7 +336,7 @@ sidebar:
   # 原主题说明：可最多配置3个统计项，未配置统计项时不显示。
   # 每项字段：
   #   - type（统计项）：post=文章数量 / category=分类数量 / tag=标签数量 / comment=评论数量 /
-  #       upvote=点赞数量 / visit=访问数量
+  #       visit=访问数量
   # Jekyll：最多配置 3 个统计项，留空不显示。
   custom_stats:
   - type: post

@@ -8,7 +8,6 @@ cover: https://picsum.photos/seed/dream-cover-1/1200/600
 description: 梦之城，童话梦境。这是一篇置顶示例文章，用来展示主题的背景图模式与置顶效果。
 stats:
   visit: 1280
-  upvote: 66
   comment: 12
 ---
 

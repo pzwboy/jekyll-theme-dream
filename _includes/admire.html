@@ -1,16 +1,13 @@
 {%- assign theme = site.data.theme -%}
 {%- assign post = include.post -%}
-{%- assign type = include.type -%}
 {%- assign donate = include.donate -%}
-{%- assign upvote = post.stats.upvote | default: 0 -%}
 {%- assign alipay = theme.post.donate_alipay | default: '' -%}
 {%- assign wechat = theme.post.donate_wechat | default: '' -%}
 {%- assign has_donate = false -%}
 {%- if donate and (alipay != '' or wechat != '') -%}{%- assign has_donate = true -%}{%- endif -%}
-{%- if has_donate or type == 'Post' -%}
+{%- if has_donate -%}
 <div class="admire">
   <div class="admire-content">
-    {% if has_donate %}
     <button class="donate">
       <i class="ri-bank-card-line"></i>
       <span>打赏</span>
@@ -21,13 +18,6 @@
         </ol>
       </div>
     </button>
-    {% endif %}
-    {% if type == 'Post' %}
-    <button class="agree like" data-id="{{ post.slug }}" data-likes="{{ upvote }}">
-      <i class="ri-thumb-up-line"></i>
-      <span>赞<span>{{ upvote }}</span></span>
-    </button>
-    {% endif %}
   </div>
   <span>如果觉得文章对你有用，请随意赞赏</span>
 </div>

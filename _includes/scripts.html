@@ -4,7 +4,6 @@
 {%- assign custom = theme.custom -%}
 {%- assign version = site.theme_version | default: "1.0.8" -%}
 <script src="{{ '/assets/js/utils.min.js' | dream_url }}?mew={{ version }}"></script>
-<script src="{{ '/assets/js/jekyll-dream.js' | dream_url }}?mew={{ version }}"></script>
 <script src="{{ '/assets/js/btoc.min.js' | dream_url }}?mew={{ version }}"></script>
 {% if is_first_index and bs.carousel_options.size > 0 %}
 <script data-pjax src="{{ '/assets/lib/swiper@8.4.6/swiper-bundle.min.js' | dream_url }}"></script>

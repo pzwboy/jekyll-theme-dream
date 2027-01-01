@@ -148,57 +148,6 @@ const Utils = {
       })
     })
   },
-  /**
-     * 初始化喜欢按钮
-     * @param buttonSelect 喜欢按钮的选择器
-     * @param type 喜欢的类型
-     */
-  initLikeButton(buttonSelect, type) {
-    const name = encrypt('agree-' + type)
-    let agrees = localStorage.getItem(name)
-    agrees = agrees ? JSON.parse(decrypt(agrees)) : []
-    $(buttonSelect).each(function () {
-      let $this = $(this)
-      let id = $this.attr('data-id')
-      // 已经喜欢过了
-      agrees.includes(id) && $this.removeClass('like')
-    })
-  },
-  /**
-     * 初始化喜欢按钮点击事件
-     */
-  initLikeEvent(buttonSelect, type, likeNumFunc) {
-    let name = encrypt('agree-' + type)
-    $('body').on('click', buttonSelect, function (e) {
-      e.stopPropagation()
-      let $this = $(this)
-      let id = $this.attr('data-id')
-      Utils.request({
-        url: '/apis/api.halo.run/v1alpha1/trackers/upvote',
-        method: 'POST',
-        contentType: 'application/json;charset=UTF-8',
-        returnRaw: true,
-        resultType: 'text',
-        data: JSON.stringify({
-          group: type === 'moments' ? 'moment.halo.run' : 'content.halo.run',
-          plural: type,
-          name: id
-        })
-      })
-        .then((_res) => {
-          let agrees = localStorage.getItem(name)
-          agrees = agrees ? JSON.parse(decrypt(agrees)) : []
-          let likes = +($this.attr('data-likes') || 0) + 1
-          agrees.push(id)
-          $this.removeClass('like')
-          const val = encrypt(JSON.stringify(agrees))
-          localStorage.setItem(name, val)
-          // $this.off('click');
-          likeNumFunc($this).html(likes)
-          Qmsg.success('点赞成功')
-        })
-    })
-  },
   /* 百度自动推送 */
   baiduPush() {
     let bp = document.createElement('script')

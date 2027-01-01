@@ -59,11 +59,9 @@
 
     {%- assign s_visit = post.stats.visit | default: 0 | plus: 0 -%}
     {%- assign s_comment = post.stats.comment | default: 0 | plus: 0 -%}
-    {%- assign s_upvote = post.stats.upvote | default: 0 | plus: 0 -%}
     {%- assign heat_v = s_visit | times: 0.1 -%}
-    {%- assign heat_u = s_upvote | times: 2 -%}
     {%- assign heat_c = s_comment | times: 3 -%}
-    {%- assign heat = 24 | plus: heat_v | plus: heat_u | plus: heat_c -%}
+    {%- assign heat = 24 | plus: heat_v | plus: heat_c -%}
     {%- assign heat_color = '#e0081c' -%}
     {%- if heat < 37 -%}{%- assign heat_color = '#ffa87e' -%}{%- elsif heat < 120 -%}{%- assign heat_color = '#fb734a' -%}{%- endif -%}
     {%- assign excerpt = post.description | default: post.excerpt | strip_html | strip_newlines | normalize_whitespace | truncate: 160 -%}
@@ -79,7 +77,6 @@
             <li>{{ post.date | date: "%Y-%m-%d %H:%M" }}</li>
             <li><i class="ri-eye-line"></i>{{ s_visit }}</li>
             {% if post.allowComment != false %}<li class="is-hidden-mobile"><i class="ri-question-answer-line"></i>{{ s_comment }}</li>{% endif %}
-            <li><i class="ri-thumb-up-line"></i>{{ s_upvote }}</li>
             <li style="color: {{ heat_color }}">{{ heat | round: 1 }}℃</li>
           </ul>
         </div>
@@ -104,7 +101,6 @@
             <li>{{ post.date | date: "%Y-%m-%d %H:%M" }}</li>
             <li><i class="ri-eye-line"></i>{{ s_visit }}</li>
             {% if post.allowComment != false %}<li class="is-hidden-mobile"><i class="ri-question-answer-line"></i>{{ s_comment }}</li>{% endif %}
-            <li><i class="ri-thumb-up-line"></i>{{ s_upvote }}</li>
             <li style="color: {{ heat_color }}">{{ heat | round: 1 }}℃</li>
           </ul>
           {% if cats_size > 0 %}
@@ -126,7 +122,6 @@
             <li>{{ post.date | date: "%Y-%m-%d %H:%M" }}</li>
             <li><i class="ri-eye-line"></i>{{ s_visit }}</li>
             {% if post.allowComment != false %}<li class="is-hidden-mobile"><i class="ri-question-answer-line"></i>{{ s_comment }}</li>{% endif %}
-            <li><i class="ri-thumb-up-line"></i>{{ s_upvote }}</li>
             <li style="color: {{ heat_color }}">{{ heat | round: 1 }}℃</li>
           </ul>
           {% if cats_size > 0 %}
@@ -159,7 +154,6 @@
             <li>{{ post.date | date: "%Y-%m-%d %H:%M" }}</li>
             <li><i class="ri-eye-line"></i>{{ s_visit }}</li>
             {% if post.allowComment != false %}<li class="is-hidden-mobile"><i class="ri-question-answer-line"></i>{{ s_comment }}</li>{% endif %}
-            <li class="is-hidden-mobile"><i class="ri-thumb-up-line"></i>{{ s_upvote }}</li>
             <li style="color: {{ heat_color }}">{{ heat | round: 1 }}℃</li>
           </ul>
           {% if cats_size > 0 %}
@@ -204,11 +198,9 @@
       {%- endif -%}
       {%- assign s_visit = post.stats.visit | default: 0 | plus: 0 -%}
       {%- assign s_comment = post.stats.comment | default: 0 | plus: 0 -%}
-      {%- assign s_upvote = post.stats.upvote | default: 0 | plus: 0 -%}
       {%- assign heat_v = s_visit | times: 0.1 -%}
-      {%- assign heat_u = s_upvote | times: 2 -%}
       {%- assign heat_c = s_comment | times: 3 -%}
-      {%- assign heat = 24 | plus: heat_v | plus: heat_u | plus: heat_c -%}
+      {%- assign heat = 24 | plus: heat_v | plus: heat_c -%}
       {%- assign heat_color = '#e0081c' -%}
       {%- if heat < 37 -%}{%- assign heat_color = '#ffa87e' -%}{%- elsif heat < 120 -%}{%- assign heat_color = '#fb734a' -%}{%- endif -%}
     <div class="card widget">
@@ -219,7 +211,6 @@
         <li>{{ post.date | date: "%Y-%m-%d %H:%M" }}</li>
         <li><i class="ri-eye-line"></i>{{ s_visit }}</li>
         {% if post.allowComment != false %}<li class="is-hidden-mobile"><i class="ri-question-answer-line"></i>{{ s_comment }}</li>{% endif %}
-        <li class="is-hidden-mobile"><i class="ri-thumb-up-line"></i>{{ s_upvote }}</li>
         <li style="color: {{ heat_color }}">{{ heat | round: 1 }}℃</li>
       </ul>
       <h2 class="title">{% if pinned %}<span class="top">置顶</span>{% endif %}<a href="{{ post.url | dream_url }}">{{ post.title }}</a></h2>

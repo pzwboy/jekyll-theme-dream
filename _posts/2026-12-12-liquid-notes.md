@@ -6,7 +6,6 @@ tags: [Liquid, Jekyll]
 description: 整理 Thymeleaf 与 Liquid 的语法差异，以及迁移中踩过的坑。
 stats:
   visit: 512
-  upvote: 23
   comment: 4
 ---
 

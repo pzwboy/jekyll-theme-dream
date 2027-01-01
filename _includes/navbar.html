@@ -90,8 +90,6 @@
           {%- case item.type -%}
           {%- when 'visit' -%}
             <div><i class="ri-pie-chart-line"></i><span>累计收获 <strong>{{ stats.visit }}</strong> 次访问</span></div>
-          {%- when 'upvote' -%}
-            <div><i class="ri-thumb-up-line"></i><span>累计收获 <strong>{{ stats.upvote }}</strong> 个点赞</span></div>
           {%- when 'comment' -%}
             <div><i class="ri-message-2-line"></i><span>累计收到 <strong>{{ stats.comment }}</strong> 条评论</span></div>
           {%- when 'category' -%}

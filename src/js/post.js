@@ -81,11 +81,6 @@ const postContext = {
       }
     })
   },
-  /* 初始化喜欢功能 */
-  /* 点赞 */
-  initLike() {
-    Utils.initLikeButton('.admire .agree.like', 'posts')
-  },
   /* 代码块高亮 */
   initHighlighting() {
     // 初始化代码块高亮工具
@@ -163,8 +158,6 @@ const postContext = {
       e.stopPropagation()
       Utils.foldBlock($(this).parent())
     })
-    // 喜欢
-    Utils.initLikeEvent('.admire .agree.like', 'posts', ($elem) => $elem.find('span').find('span'))
     // 隐藏内容
     window.onCommentSuccessEvent = (comment, target) => {
       let name = encrypt('mew-hide-' + target)
@@ -210,7 +203,7 @@ window.postPjax = function (serialNumber) {
   )
 }
 !(function () {
-  const advances = ['initEvent', 'initCodeBlock', 'initLiterature', 'initLike', 'foldImage']
+  const advances = ['initEvent', 'initCodeBlock', 'initLiterature', 'foldImage']
   Object.keys(postContext).forEach(
     (c) => !window.pjaxSerialNumber && advances.includes(c) && postContext[c]()
   )
