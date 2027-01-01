@@ -3,15 +3,15 @@
 # 如需真实订阅，可接入第三方 RSS 聚合服务（如 RSSHub / Follow）后在此填写数据。
 - title: 玖涯博客
   link: https://blog.nineya.com
-  description: Dream 主题原作者，记录技术、生活与折腾。
+  description: Dream 主题原作者。
   url: https://blog.nineya.com
-  logo: https://blog.nineya.com/logo.png
+  logo: https://blog.nineya.com/upload/2023/04/favicon.ico
   author: 玖涯
   pubDate: 2026-01-01 00:00:00
-- title: Halo 官方博客
-  link: https://halo.run
-  description: Halo 建站工具最新动态与教程。
-  url: https://halo.run
-  logo: https://halo.run/logo
-  author: Halo
+- title: Pzwboy's Blog
+  link: https://www.pzwboy.top/
+  description: Pzwboy的个人博客。当然，本站是由Pzwboy运营的，本站的内容也自然是Pzwboy写的，如果你喜欢本站的话，不妨关注一下Pzwboy的B站账号什么的。
+  url: https://www.pzwboy.top/
+  logo: https://file.pzwboy.top/pzwboy.png
+  author: Pzwboy
   pubDate: 2026-01-01 00:00:00
