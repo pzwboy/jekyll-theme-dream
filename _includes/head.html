@@ -20,7 +20,8 @@
 {%- endif -%}
 {%- assign canonical = site.url | append: site.baseurl | append: page.url -%}
 {%- assign code_pretty = postcfg.code_pretty | default: "atom-one-light" -%}
-<title>{{ full_title }}{% unless site.subtitle == nil or site.subtitle == '' %}|{{ site.subtitle }}{% endunless %}</title>
+{%- assign head_subtitle = site.subtitle | default: "" | strip -%}
+<title>{{ full_title }}{% if head_subtitle != "" %}|{{ head_subtitle }}{% endif %}</title>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
 <meta http-equiv="x-dns-prefetch-control" content="on">

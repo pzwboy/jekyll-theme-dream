@@ -3,7 +3,7 @@ title: 从 Halo 到 Jekyll：Dream 主题移植记
 date: 2026-12-18 14:00:00 +0800
 categories: [技术]
 tags: [Jekyll, Halo, 主题移植]
-cover: https://www.dmoe.cc/random.php
+cover: https://picsum.photos/seed/dream-cover-2/1200/600
 description: 记录将 Halo 2.x 的 Dream 主题移植到 Jekyll 的方案设计与实现细节。
 stats:
   visit: 860
