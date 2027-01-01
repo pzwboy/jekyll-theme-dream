@@ -4,9 +4,6 @@ date: 2026-12-12 20:15:00 +0800
 categories: [技术]
 tags: [Liquid, Jekyll]
 description: 整理 Thymeleaf 与 Liquid 的语法差异，以及迁移中踩过的坑。
-stats:
-  visit: 512
-  comment: 4
 ---
 
 Thymeleaf 拥有强大的表达式和工具类，而 Liquid 更克制。迁移时最常见的替换如下：

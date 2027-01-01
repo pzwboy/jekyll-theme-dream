@@ -88,10 +88,6 @@
         {%- for item in theme.sidebar.custom_stats -%}
         <li class="item">
           {%- case item.type -%}
-          {%- when 'visit' -%}
-            <div><i class="ri-pie-chart-line"></i><span>累计收获 <strong>{{ stats.visit }}</strong> 次访问</span></div>
-          {%- when 'comment' -%}
-            <div><i class="ri-message-2-line"></i><span>累计收到 <strong>{{ stats.comment }}</strong> 条评论</span></div>
           {%- when 'category' -%}
             <div><i class="ri-apps-line"></i><span>累计创建 <strong>{{ stats.category }}</strong> 个分类</span></div>
           {%- when 'tag' -%}

@@ -201,13 +201,10 @@ module Dream
       site.data["dream_tag_map"] = tags.each_with_object({}) { |t, h| h[t["name"]] = t }
       site.data["dream_category_map"] = categories.each_with_object({}) { |c, h| h[c["name"]] = c }
 
-      stats = site.config["site_stats"] || {}
       site.data["dream_stats"] = {
         "post" => site.posts.docs.size,
         "category" => categories.size,
-        "tag" => tags.size,
-        "visit" => (stats["visit"] || 0).to_i,
-        "comment" => (stats["comment"] || 0).to_i
+        "tag" => tags.size
       }
 
       # ---------- 首页分页 ----------

@@ -15,14 +15,11 @@ donate: true
 allowComment: true
 author: 玖涯
 last_modified_at: 2026-12-28 09:00:00 +0800
-stats:
-  visit: 320
-  comment: 5
 ---
 
 每篇文章都可以在 Markdown 文件开头的 `---` 之间通过 YAML 编写**元数据（front matter）**，用来控制这篇文章在列表中的展示方式，以及版权声明、分享、打赏、公式渲染、评论等功能开关。
 
-本文本身就是一份可直接参考的元数据示例：它开启了顶部提示、版权声明、分享与打赏，并设置了封面、统计数字和最后更新日期。
+本文本身就是一份可直接参考的元数据示例：它开启了顶部提示、版权声明、分享与打赏，并设置了封面和最后更新日期。
 
 ## 完整示例
 
@@ -44,9 +41,6 @@ donate: true
 allowComment: true
 author: 玖涯
 last_modified_at: 2026-12-28 09:00:00 +0800
-stats:
-  visit: 320
-  comment: 5
 ---
 ```
 
@@ -70,8 +64,6 @@ stats:
 | `allowComment` | 布尔值 | `true` | 是否显示本篇文章的评论区；还需要在 `_config.yml` 中开启评论服务（`comments.enable: true` 并配置 provider）。 |
 | `author` | 文本 | `_data/author.yml` 的 `displayName` | 覆盖版权声明中显示的作者名称。 |
 | `last_modified_at` | 日期时间 | 等于 `date` | 最后更新日期，用于版权声明的“更新于”和文章失效提示。 |
-| `stats.visit` | 数字 | `0` | 展示用阅读量。静态站没有后端，此处填写的是展示初始值。 |
-| `stats.comment` | 数字 | `0` | 展示用评论数，同样为静态展示值。 |
 
 ## 覆盖优先级
 

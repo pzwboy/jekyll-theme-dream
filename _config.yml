@@ -84,11 +84,6 @@ comments:
 search:
   enable: true
 
-# 站点统计（原 Halo 的 siteStatsFinder，静态站无后端，可按需手动填写）
-site_stats:
-  visit: 0
-  comment: 0
-
 # 构建排除
 exclude:
   - src

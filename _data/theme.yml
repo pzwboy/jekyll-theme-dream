@@ -275,8 +275,8 @@ sidebar:
   # 原主题说明：配置侧边栏展示方式，三列布局时不能在右侧显示音乐模块。
   # 每项字段：
   #   - type（模块类型）：profile=信息模块 / toc=目录模块 / notice=公告模块 / love=恋爱墙模块
-  #       / music=音乐模块 / ad_piece=广告模块 / recent_posts=最近文章模块 / recent_comments=
-  #       最近评论模块 / categories=文章分类模块 / tags=文章标签模块 / tagcloud=文章标签云模块
+  #       / music=音乐模块 / ad_piece=广告模块 / recent_posts=最近文章模块 /
+  #       categories=文章分类模块 / tags=文章标签模块 / tagcloud=文章标签云模块
   #       / hitokoto=一言模块（仅支持左侧） / custom=自定义模块
   #   - position（模块位置）：left=左侧 / right=右侧 / none=关闭
   #   - hide（隐藏方式）：is-hidden-mobile=移动设备隐藏 / is-hidden-not-desktop=移动、平板设备
@@ -335,13 +335,12 @@ sidebar:
   # 类型：列表（可配置多项）
   # 原主题说明：可最多配置3个统计项，未配置统计项时不显示。
   # 每项字段：
-  #   - type（统计项）：post=文章数量 / category=分类数量 / tag=标签数量 / comment=评论数量 /
-  #       visit=访问数量
+  #   - type（统计项）：post=文章数量 / category=分类数量 / tag=标签数量
   # Jekyll：最多配置 3 个统计项，留空不显示。
   custom_stats:
   - type: post
   - type: category
-  - type: comment
+  - type: tag
   # 功能名称：侧边栏信息-主题按钮
   # 类型：文本
   # 原主题说明：需要按钮名称和按钮地址两个参数，参数间用 “|” 分隔，放空则不显示主题按钮。
@@ -426,14 +425,6 @@ sidebar:
   # 功能名称：侧边栏最近文章-展示文章数量
   # 类型：数字
   recent_posts_num: 5
-  # 功能名称：侧边栏最近评论-展示评论数量
-  # 类型：数字
-  recent_comments_num: 5
-  # 功能名称：侧边栏最近评论-邮箱头像服务地址
-  # 类型：文本
-  # 原主题说明：邮箱头像服务地址，支持参考文档自定义部分参数，其中“{hash}”表示邮箱Hash值。
-  # Jekyll：Jekyll 版未实现依赖 Halo 评论服务的“最近评论”模块，此项保留但不生效。
-  providerMirror: https://cravatar.cn/avatar/{hash}
   # 功能名称：侧边栏分类-显示”更多”按钮
   # 可选值：true=显示 / false=不显示
   # 原主题说明：超出展示的分类数量后是否显示更多按钮。

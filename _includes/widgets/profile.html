@@ -27,10 +27,6 @@
       {%- for item in stat_items -%}
       <div class="level-item">
         {%- case item.type -%}
-          {%- when 'visit' -%}
-          <div><p class="heading">访问</p><p class="value" title="{{ stats.visit }}">{% include widgets/stat_value.html value=stats.visit %}</p></div>
-          {%- when 'comment' -%}
-          <div><p class="heading">评论</p><p class="value" title="{{ stats.comment }}">{% include widgets/stat_value.html value=stats.comment %}</p></div>
           {%- when 'category' -%}
           <div><p class="heading">分类</p><p class="value" title="{{ stats.category }}">{% include widgets/stat_value.html value=stats.category %}</p></div>
           {%- when 'tag' -%}
