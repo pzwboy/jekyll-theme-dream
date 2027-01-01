@@ -10,7 +10,7 @@
 
 ![玖涯博客](https://raw.githubusercontent.com/pzwboy/jekyll-theme-dream/refs/heads/main/preview.png)
 
-预览：[主题预览](http://pzwboy.eu.org/jekyll-theme-dream/)
+预览：[主题预览](https://dream.pzwboy.eu.org/)
 
 
 
